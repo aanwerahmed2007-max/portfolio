@@ -742,5 +742,12 @@
     "behance": "https://www.behance.net/anwerelsayed",
     "drive": "https://drive.google.com/drive/folders/1jHd0uCd8JMMsXebaVHeE-iwO_o4yB3re",
     "pdf": "https://drive.google.com/file/d/1C5wXbTn6R5-BGS-D0Apb1MtzUtNwjKZg/view"
+  },
+  "adminAuth": {
+    "user": "anwer",
+    "salt": "01d0ac93484a395cbd010cfbd8ac865b",
+    "hash": "f1f440ed13ce8f8c5b197ea08f0c3170dd2833df1da72d8a0f4b362866624822",
+    "sessionHash": "c785e4b38ddc343f20562db9f60acb3bb19d058f8ced10225cf53b03dc095ae8",
+    "iterations": 310000
   }
 }

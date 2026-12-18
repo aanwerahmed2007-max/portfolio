@@ -1001,7 +1001,11 @@ function normalizeItem(w, i){
     featured: w.featured !== undefined ? !!w.featured : FEATURED_IMGS.indexOf(id) !== -1,
     featuredOrder: w.featuredOrder !== undefined ? w.featuredOrder
       : (FEATURED_IMGS.indexOf(id) !== -1 ? FEATURED_IMGS.indexOf(id) : 99),
-    visible: w.visible !== false
+    visible: w.visible !== false,
+    /* Owner replaced/removed this item's image in Admin. Persisted in
+       content.json; when true the owner's image (or its deliberate
+       removal) always wins over the embedded built-in copy. */
+    customImage: !!w.customImage
   };
 }
 function cleanAuth(a){
@@ -1053,6 +1057,10 @@ function canonicalBuiltinPath(emb){
 }
 function resolveImg(w){
   var img = String((w && w.img) || "");
+  /* Owner-changed image wins over the embedded built-in copy — always.
+     An empty img here means the owner deliberately removed it, so it
+     must NOT silently revert to the old built-in image. */
+  if (w && w.customImage) return img ? imgSrc(img) : "";
   if (/^(https?:|data:|blob:)/i.test(img)) return imgSrc(img);
   if (/^assets\/uploads\//.test(img)) return img;
   var emb = builtinFor(w);
@@ -1062,6 +1070,7 @@ function resolveImg(w){
 /* data-fallback attribute carrying the embedded copy, for the global
    img error handler below. esc() is declared later and hoisted. */
 function imgFallbackAttr(w){
+  if (w && w.customImage) return "";
   var emb = builtinFor(w);
   return emb && emb.img ? ' data-fallback="' + esc(emb.img) + '"' : "";
 }
@@ -1554,6 +1563,7 @@ var adminData = null, adminDirty = false, adminFilter = "all",
    Publishing NEVER reuses it blindly — every publish refetches the fresh
    sha first; this is only a record of what the panel last synced with. */
 var adminContentSha = null, adminDeletedIds = {}, adminPublishing = false;
+var adminUploadsPending = 0, adminFetchArmed = false, adminUploadMsg = null;
 var adminPanel = document.getElementById("adminPanel"),
     adminBody = document.getElementById("adminBody");
 
@@ -1581,7 +1591,7 @@ function fullData(d){
      owner-changed URLs / uploads are left exactly as they are. */
   out.work.forEach(function(w){
     var emb = builtinFor(w);
-    if (emb && (/^data:/i.test(w.img) || isBuiltinImgPath(w.img) ||
+    if (emb && !w.customImage && (/^data:/i.test(w.img) || isBuiltinImgPath(w.img) ||
         (!w.img && w.type !== "video")))
       w.img = canonicalBuiltinPath(emb);
   });
@@ -1594,9 +1604,12 @@ function publishableData(data){
   var out = clone(data || {});
   (out.work || []).forEach(function(w){
     var emb = builtinFor(w);
-    if (emb && (/^data:/i.test(w.img) || isBuiltinImgPath(w.img) ||
+    /* Owner-changed images are published exactly as chosen — never
+       rewritten back to the built-in canonical path. */
+    if (emb && !w.customImage && (/^data:/i.test(w.img) || isBuiltinImgPath(w.img) ||
         (!w.img && w.type !== "video")))
       w.img = canonicalBuiltinPath(emb);
+    if (!w.customImage) delete w.customImage;
   });
   return out;
 }
@@ -1608,6 +1621,7 @@ function adminStatus(msg, kind){
 }
 function setDirty(v){
   adminDirty = !!v;
+  if (adminDirty) adminFetchArmed = false;
   document.getElementById("adminDirty").textContent = adminDirty ? "● تعديلات غير منشورة" : "";
 }
 function getToken(){
@@ -1799,15 +1813,23 @@ function openAdmin(){
 }
 function enterAdmin(){
   adminPanel.classList.remove("locked");
-  adminData = fullData(RAW_CONTENT || EMBEDDED);
-  adminContentSha = null; adminDeletedIds = {};
-  adminEditing = null; adminConfirmDelete = null; setDirty(false);
+  /* Closing and reopening the panel must never wipe unpublished edits
+     (that silently reverted a just-uploaded image to the old one). */
+  var keepEdits = !!(adminData && adminDirty);
+  if (!keepEdits){
+    adminData = fullData(RAW_CONTENT || EMBEDDED);
+    adminDeletedIds = {}; adminPreview = {}; adminUploadMsg = null;
+  }
+  adminContentSha = null;
+  adminEditing = null; adminConfirmDelete = null; setDirty(keepEdits);
   renderAdmin();
+  if (keepEdits)
+    adminStatus("عندك تعديلات لسه ما اتنشرتش من قبل ما تقفل اللوحة — لسه موجودة زي ما هي. دوس «نشر التعديلات» عشان تظهر في الموقع.", "err");
   document.getElementById("adminClose").focus();
 }
 function logoutAdmin(){
   setUnlocked(null);
-  adminData = null; adminEditing = null; setDirty(false);
+  adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; setDirty(false);
   adminStatus("");
   renderLogin();
 }
@@ -2015,6 +2037,12 @@ function renderAdmin(){
   renderWorkFilter(); renderWorkList(); renderTextFields(); renderContactFields();
 }
 function fetchLatest(){
+  if (adminDirty && !adminFetchArmed){
+    adminFetchArmed = true;
+    adminStatus("عندك تعديلات لسه ما اتنشرتش، وجلب أحدث نسخة هيمسحها ويرجع للمنشور. لو متأكد دوس «جلب أحدث نسخة من GitHub» مرة تانية.", "err");
+    return;
+  }
+  adminFetchArmed = false;
   adminStatus("بجيب أحدث نسخة من GitHub…");
   fetchRemoteContent().then(function(remote){
     if (!remote.data){
@@ -2029,6 +2057,7 @@ function fetchLatest(){
     if (remote.rawAuth) ADMIN_AUTH = remote.rawAuth;
     else if (adminData.adminAuth) ADMIN_AUTH = adminData.adminAuth;
     adminEditing = null; adminConfirmDelete = null; adminDeletedIds = {};
+    adminPreview = {}; adminUploadMsg = null;
     setDirty(false); renderAdmin();
     adminStatus("اتجابت أحدث نسخة منشورة من GitHub واتحدثت اللوحة بيها. عدّل عليها ودوس «نشر التعديلات».", "ok");
   }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
@@ -2102,10 +2131,19 @@ function editorHtml(w){
       '<option value="video"' + (w.type === "video" ? " selected" : "") + ">فيديو</option></select></label>" +
     "</div>" +
     field("رابط الصورة / صورة الفيديو المصغّرة", "img", w.img, "ltr", "رابط مباشر أو رابط Google Drive، أو ارفع من جهازك تحت. لفيديو يوتيوب ممكن تسيبها فاضية وهنستخدم صورة يوتيوب") +
-    '<label class="a-field"><span>رفع صورة من جهازك <small>بتتصغّر (أقصى عرض 1600px) وتتضغط تلقائياً قبل ما تترفع، عشان الموقع يفضل خفيف</small></span>' +
+    '<label class="a-field"><span>رفع صورة جديدة من جهازك <small>بتتصغّر (أقصى عرض 1600px) وتتضغط تلقائياً، وأول ما تختارها هتترفع وتتنشر لوحدها وتحل محل الصورة الحالية</small></span>' +
     '<input type="file" accept="image/*" aria-label="رفع صورة من جهازك" data-upload="' + esc(w.id) + '" /></label>' +
+    '<p class="a-status' + (adminUploadMsg && adminUploadMsg.id === w.id && adminUploadMsg.kind ? " " + adminUploadMsg.kind : "") +
+      '" id="adminUploadStatus" aria-live="polite">' +
+      (adminUploadMsg && adminUploadMsg.id === w.id ? esc(adminUploadMsg.msg) : "") + "</p>" +
+    (w.customImage && builtinFor(w)
+      ? '<p class="a-status ok">الصورة دي إنت اللي غيّرتها، وهتفضل بدل الصورة الأصلية ومش هترجع لها لوحدها.</p>'
+      : "") +
     field("رابط يوتيوب (YouTube)", "videoUrl", w.videoUrl, "ltr", "ارفع الفيديو على يوتيوب والصق رابطه هنا (watch أو youtu.be أو shorts) وهيشتغل جوه الموقع. روابط Drive وVimeo القديمة لسه شغالة لحد ما تبدّلها") +
-    '<div class="a-row"><button class="a-btn small solid" type="button" data-act="done" data-id="' + esc(w.id) + '">تمام، اقفل التعديل</button></div>' +
+    '<div class="a-row"><button class="a-btn small solid" type="button" data-act="savepub" data-id="' + esc(w.id) + '">💾 حفظ ونشر التعديلات</button>' +
+    (w.customImage && builtinFor(w)
+      ? '<button class="a-btn small" type="button" data-act="resetimg" data-id="' + esc(w.id) + '">رجوع للصورة الأصلية</button>' : "") +
+    '<button class="a-btn small" type="button" data-act="done" data-id="' + esc(w.id) + '">اقفل التعديل</button></div>' +
     "</div>";
 }
 function findItem(id){ return adminData.work.filter(function(w){ return w.id === id; })[0]; }
@@ -2115,6 +2153,16 @@ function bindEditor(list){
     inp.addEventListener(evt, function(){
       var w = findItem(inp.dataset.id); if (!w) return;
       w[inp.dataset.field] = inp.value;
+      if (inp.dataset.field === "img"){
+        /* Any owner-typed image value (URL, uploads path, or clearing
+           the field to remove the image) is a deliberate change: mark
+           it custom so save/publish never reverts it to the built-in.
+           Typing the original path back restores the built-in. */
+        var emb = builtinFor(w);
+        w.customImage = emb ? inp.value.trim() !== canonicalBuiltinPath(emb)
+                            : !!inp.value.trim();
+        delete adminPreview[w.id];
+      }
       if (inp.dataset.field === "cat" && w.cat !== "images") w.featured = false;
       if (inp.dataset.field === "videoUrl"){
         var yt = youtubeId(inp.value);
@@ -2132,6 +2180,9 @@ function bindEditor(list){
       if (evt === "change") renderWorkList();
     });
   });
+  list.querySelectorAll('[data-field="img"]').forEach(function(inp){
+    inp.addEventListener("change", function(){ renderWorkList(); });
+  });
   list.querySelectorAll("[data-upload]").forEach(function(inp){
     inp.addEventListener("change", function(){
       if (inp.files && inp.files[0]) uploadImage(inp.files[0], findItem(inp.dataset.upload));
@@ -2143,6 +2194,12 @@ function workAction(act, id){
   var idx = adminData.work.indexOf(w);
   if (act === "edit"){ adminEditing = adminEditing === id ? null : id; adminConfirmDelete = null; }
   if (act === "done"){ adminEditing = null; }
+  if (act === "savepub"){ publishAdmin(); return; }
+  if (act === "resetimg"){
+    var emb = builtinFor(w);
+    if (emb){ w.img = canonicalBuiltinPath(emb); w.customImage = false; }
+    delete adminPreview[id]; adminUploadMsg = null; setDirty(true);
+  }
   if (act === "delete"){
     if (adminConfirmDelete !== id){ adminConfirmDelete = id; renderWorkList(); return; }
     adminData.work.splice(idx, 1); adminConfirmDelete = null;
@@ -2174,7 +2231,7 @@ function addWorkItem(){
   var item = {
     id: "work-" + Date.now(), cat: cat, type: cat === "images" ? "image" : "video",
     img: "", videoUrl: "", en: "New work", ar: "عمل جديد",
-    featured: false, featuredOrder: 99, visible: true
+    featured: false, featuredOrder: 99, visible: true, customImage: false
   };
   var last = -1;
   adminData.work.forEach(function(w, i){ if (w.cat === cat) last = i; });
@@ -2190,7 +2247,9 @@ function compressImage(file){
      at ~0.82 quality so uploaded images never make the site heavy.
      GIFs pass through untouched to keep any animation. */
   if (file.type === "image/gif" || !window.HTMLCanvasElement)
-    return Promise.resolve({ blob: file, ext: "gif" });
+    return Promise.resolve({ blob: file,
+      ext: file.type === "image/gif" ? "gif"
+        : ((file.name.match(/\.([a-z0-9]+)$/i) || [null, "jpg"])[1].toLowerCase()) });
   return new Promise(function(resolve, reject){
     var url = URL.createObjectURL(file);
     var img = new Image();
@@ -2214,26 +2273,76 @@ function compressImage(file){
     img.src = url;
   });
 }
+function setUploadMsg(id, msg, kind){
+  adminUploadMsg = msg ? { id: id, msg: msg, kind: kind || "" } : null;
+  var el = document.getElementById("adminUploadStatus");
+  if (el){ el.textContent = msg || ""; el.className = "a-status" + (kind ? " " + kind : ""); }
+  adminStatus(msg, kind);
+}
 function uploadImage(file, w){
   if (!w) return;
-  if (file.size > 25 * 1024 * 1024){ adminStatus("الصورة أكبر من 25MB، صغّرها الأول.", "err"); return; }
-  adminStatus("بضغط الصورة وبجهّزها للرفع…");
+  var id = w.id;
+  if (file.size > 25 * 1024 * 1024){
+    setUploadMsg(id, "الصورة أكبر من 25MB، صغّرها الأول وحاول تاني.", "err"); return;
+  }
+  adminUploadsPending++;
+  /* Show the NEW image in the panel immediately, before any network
+     work, so it is obvious the choice registered. */
+  try { adminPreview[id] = URL.createObjectURL(file); } catch (e) {}
+  setDirty(true);
+  renderWorkList();
+  setUploadMsg(id, "⏳ اخترت صورة جديدة — بضغطها وبجهّزها للرفع… استنى لما تخلص.");
+  function fail(e){
+    adminUploadsPending--;
+    delete adminPreview[id]; /* preview back to the currently saved image */
+    renderWorkList();
+    setUploadMsg(id, "❌ الصورة الجديدة ما اترفعتش: " + ghErrorText(e) +
+      " الصورة الحالية لسه زي ما هي، اختار الصورة تاني.", "err");
+  }
   compressImage(file).then(function(out){
     var reader = new FileReader();
+    reader.onerror = function(){ fail(new Error("مش قادر أقرأ الصورة دي. جرّب صورة تانية.")); };
     reader.onload = function(){
       var dataUrl = String(reader.result || "");
       var b64 = dataUrl.split(",")[1] || "";
       var name = slugOf(file.name.replace(/\.[a-z0-9]+$/i, "")) || "image";
       var path = "assets/uploads/" + Date.now() + "-" + name + "." + out.ext;
-      adminStatus("برفع الصورة المضغوطة إلى GitHub…");
+      setUploadMsg(id, "⏳ برفع الصورة الجديدة إلى GitHub…");
       ghPutFileWithRetry(path, b64, "رفع صورة من لوحة التحكم: " + path).then(function(){
-        w.img = path; adminPreview[w.id] = dataUrl; setDirty(true); renderWorkList();
+        adminUploadsPending--;
+        /* Re-find the item: adminData may have been reloaded while the
+           upload was in flight, and writing to the stale object would
+           lose the new image. */
+        var cur = findItem(id);
+        if (!cur){
+          setUploadMsg(id, "اترفعت الصورة لكن العنصر اتحذف أثناء الرفع، فما اتربطتش بحاجة.", "err");
+          return;
+        }
+        cur.img = path;
+        cur.customImage = true; /* owner's image wins over built-in, forever */
+        adminPreview[id] = dataUrl;
+        setDirty(true);
+        renderWorkList();
         var kb = Math.round(out.blob.size / 1024);
-        adminStatus("اترفعت الصورة (" + kb + "KB بعد الضغط) إلى " + path + " — دوس «نشر التعديلات» عشان تظهر في الموقع.", "ok");
-      }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
+        setUploadMsg(id, "✓ اترفعت الصورة الجديدة (" + kb + "KB بعد الضغط) وبننشرها دلوقتي…", "ok");
+        /* Choosing an image IS saving it: publish right away instead of
+           relying on a second manual step that was easy to miss (and
+           whose omission looked exactly like "it doesn't save"). If
+           another upload is still running, publishAdmin waits via the
+           pending guard and the last upload triggers the publish. */
+        if (adminUploadsPending === 0){
+          publishAdmin(function(){
+            setUploadMsg(id, "✓ اتحفظت واتنشرت الصورة الجديدة. هتظهر في الموقع خلال دقيقة تقريباً بعد تحديث Cloudflare.", "ok");
+            renderWorkList();
+          }, { onFail: function(){
+            setUploadMsg(id, "اترفعت الصورة الجديدة ولسه محفوظة في اللوحة، بس النشر ما كملش — شوف الرسالة فوق، صلّحها ودوس «حفظ ونشر التعديلات».", "err");
+            renderWorkList();
+          } });
+        }
+      }).catch(fail);
     };
     reader.readAsDataURL(out.blob);
-  }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
+  }).catch(fail);
 }
 function renderTextFields(){
   var box = document.getElementById("adminTextFields");
@@ -2417,15 +2526,27 @@ function publishAdmin(onDone, opts){
   if (!adminData) return;
   if (adminPublishing){
     adminStatus("النشر شغال بالفعل، استنى لما يخلص.", "err");
+    if (typeof opts.onFail === "function") opts.onFail();
+    return;
+  }
+  if (adminUploadsPending > 0){
+    adminStatus("استنى رفع الصورة الجديدة يخلص الأول، وبعدها النشر هيتم لوحده.", "err");
+    if (typeof opts.onFail === "function") opts.onFail();
     return;
   }
   var bad = adminData.work.filter(function(w){
-    var imgOk = w.img || builtinFor(w) || (w.type === "video" && youtubeId(w.videoUrl));
+    /* A deliberately removed custom image (customImage + empty img)
+       must be replaced before publishing — it never falls back to
+       the old built-in image. */
+    var imgOk = w.img || (!w.customImage && builtinFor(w)) ||
+      (w.type === "video" && youtubeId(w.videoUrl));
     return !w.ar || !w.en || !imgOk || (w.type === "video" && !w.videoUrl);
   });
   if (bad.length){
     adminStatus("فيه أعمال ناقصها عنوان أو صورة أو رابط فيديو: " +
-      bad.map(function(w){ return w.ar || w.en || w.id; }).join("، ") + ". كمّلها الأول.", "err");
+      bad.map(function(w){ return w.ar || w.en || w.id; }).join("، ") +
+      ". كمّلها الأول (لو حذفت صورة، اختار صورة جديدة مكانها).", "err");
+    if (typeof opts.onFail === "function") opts.onFail();
     return;
   }
   var btns = [document.getElementById("adminPublish"), document.getElementById("adminPublish2")];
@@ -2442,7 +2563,10 @@ function publishAdmin(onDone, opts){
       adminStatus("اتنشرت التعديلات في GitHub، والموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً. حدّث الصفحة بعدها عشان تشوف النتيجة.", "ok");
       if (onDone) onDone();
     })
-    .catch(function(e){ adminStatus(ghErrorText(e), "err"); })
+    .catch(function(e){
+      adminStatus(ghErrorText(e), "err");
+      if (typeof opts.onFail === "function") opts.onFail();
+    })
     .then(function(){
       adminPublishing = false;
       btns.forEach(function(b){ if (b) b.disabled = false; });

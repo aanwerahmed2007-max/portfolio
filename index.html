@@ -1473,6 +1473,10 @@ var GH_REPO = "aanwerahmed2007-max/portfolio", GH_BRANCH = "main";
 var adminData = null, adminDirty = false, adminFilter = "all",
     adminEditing = null, adminTextLang = "ar", adminPreview = {},
     adminConfirmDelete = null;
+/* Sha of content.json as last seen on GitHub (updated by fetch/publish).
+   Publishing NEVER reuses it blindly — every publish refetches the fresh
+   sha first; this is only a record of what the panel last synced with. */
+var adminContentSha = null, adminDeletedIds = {}, adminPublishing = false;
 var adminPanel = document.getElementById("adminPanel"),
     adminBody = document.getElementById("adminBody");
 
@@ -1532,22 +1536,52 @@ function ghFetch(path, opts, tokenOverride){
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28"
   }, opts.headers || {});
+  /* Never let the browser serve a cached GitHub response: a stale cached
+     GET hands back an old content.json sha, and the publish PUT then
+     fails with "content.json does not match <sha>". */
+  if (!opts.cache) opts.cache = "no-store";
   return fetch("https://api.github.com/repos/" + GH_REPO + path, opts).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if (!r.ok){
         var e = new Error(j.message || ("GitHub رد بخطأ " + r.status));
-        e.status = r.status; throw e;
+        e.status = r.status; e.ghMessage = j.message || ""; e.isGh = true; throw e;
       }
       return j;
     });
+  }).catch(function(e){
+    if (e && (e.isGh || e.status)) throw e;
+    var ne = new Error("مش قادر أوصل لـ GitHub. اتأكد من اتصال الإنترنت وحاول تاني.");
+    ne.isNetwork = true; throw ne;
   });
 }
+/* Every error shown in the panel is Arabic. Raw English GitHub messages
+   (e.g. "content.json does not match <sha>") are translated here and
+   never surfaced as-is. Our own Arabic messages pass through. */
 function ghErrorText(e){
+  e = e || {};
+  var raw = String(e.ghMessage || e.message || "");
+  if (e.isNetwork) return "مش قادر أوصل لـ GitHub. اتأكد من اتصال الإنترنت وحاول تاني.";
   if (e.status === 401) return "التوكن غير صالح أو منتهي. اعمل توكن جديد والصقه هنا.";
+  if (e.status === 403 && /rate limit/i.test(raw))
+    return "GitHub حدّد عدد الطلبات مؤقتاً. استنى دقيقة وحاول تاني.";
   if (e.status === 403) return "التوكن مش مسموح له. اتأكد إن Contents مضبوطة Read and write وإن المستودع المختار هو " + GH_REPO + ".";
   if (e.status === 404) return "مش لاقي المستودع أو الملف. اتأكد إن التوكن مختار له مستودع " + GH_REPO + " بالذات.";
-  return e.message || "حصل خطأ غير متوقع.";
+  if (e.status === 409 || /does not match|sha/i.test(raw))
+    return "النسخة اللي على GitHub اتغيرت أثناء النشر، فالنشر وقف عشان ميضيّعش أي تعديل. دوس «جلب أحدث نسخة من GitHub» وبعدين «نشر التعديلات» تاني.";
+  if (e.status === 422)
+    return "GitHub رفض النشر لأن البيانات مش مكتملة أو الملف اتغير. دوس «جلب أحدث نسخة من GitHub» وحاول تاني.";
+  if (e.status === 429) return "GitHub حدّد عدد الطلبات مؤقتاً. استنى دقيقة وحاول تاني.";
+  if (e.status >= 500) return "GitHub عنده مشكلة مؤقتة دلوقتي. استنى شوية وحاول تاني، تعديلاتك لسه موجودة في اللوحة.";
+  if (/[؀-ۿ]/.test(raw)) return raw;
+  return "حصل خطأ غير متوقع أثناء الكلام مع GitHub. حاول تاني، ولو اتكرر دوس «جلب أحدث نسخة من GitHub» الأول.";
 }
+function isShaConflict(e){
+  if (!e) return false;
+  var raw = String(e.ghMessage || e.message || "");
+  if (e.status === 409) return true;
+  return e.status === 422 && /does not match|sha|already exists/i.test(raw);
+}
+function delayMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
 var TEXT_FIELDS = [
   ["title", "عنوان تبويب المتصفح"], ["logo", "اللوجو (يقبل HTML بسيط)"],
@@ -1665,6 +1699,7 @@ function openAdmin(){
 function enterAdmin(){
   adminPanel.classList.remove("locked");
   adminData = fullData(RAW_CONTENT || EMBEDDED);
+  adminContentSha = null; adminDeletedIds = {};
   adminEditing = null; adminConfirmDelete = null; setDirty(false);
   renderAdmin();
   document.getElementById("adminClose").focus();
@@ -1716,7 +1751,7 @@ function renderLogin(){
         }
         setUnlocked(mark);
         enterAdmin();
-      }).catch(function(err){ btn.disabled = false; loginError(err.message); });
+      }).catch(function(err){ btn.disabled = false; loginError(ghErrorText(err)); });
     });
     document.getElementById("loginUser").focus();
     return;
@@ -1765,18 +1800,16 @@ function renderLogin(){
         var auth = made.auth;
         loginError("تمام، بننشر حساب الأدمن على الموقع…");
         /* Start from the live content.json in GitHub so nothing already
-           published is lost, then add the credentials hash to it. */
-        return ghFetch("/contents/content.json?ref=" + GH_BRANCH, {}, token)
-          .then(function(r){
-            return { data: fullData(JSON.parse(b64DecodeUtf8(r.content || ""))), sha: r.sha };
-          })
-          .catch(function(err){
-            if (err.status === 404) return { data: fullData(RAW_CONTENT || EMBEDDED), sha: null };
-            throw err;
-          })
-          .then(function(latest){
-            latest.data.adminAuth = auth;
-            return putContent(latest.data, latest.sha, token).then(function(){ return latest.data; });
+           published is lost, then add the credentials hash to it.
+           Publishing refetches the fresh sha and retries on conflict. */
+        return fetchRemoteContent(token)
+          .then(function(remote){
+            var data = remote.data || fullData(RAW_CONTENT || EMBEDDED);
+            data.adminAuth = auth;
+            return publishContentWithRetry(data, token, {
+              keepLocalAuth: true,
+              onStatus: function(msg){ loginError(msg); }
+            }).then(function(){ return data; });
           });
       })
       .then(function(data){
@@ -1881,16 +1914,23 @@ function renderAdmin(){
   renderWorkFilter(); renderWorkList(); renderTextFields(); renderContactFields();
 }
 function fetchLatest(){
-  adminStatus("بجيب أحدث content.json من GitHub…");
-  ghFetch("/contents/content.json?ref=" + GH_BRANCH).then(function(r){
-    adminData = fullData(JSON.parse(b64DecodeUtf8(r.content || "")));
-    if (adminData.adminAuth) ADMIN_AUTH = adminData.adminAuth;
-    adminEditing = null; setDirty(false); renderAdmin();
-    adminStatus("اتجابت أحدث نسخة منشورة، عدّل عليها وانشر.", "ok");
-  }).catch(function(e){
-    if (e.status === 404) adminStatus("لسه مفيش content.json في المستودع، أول نشر هيعمله.", "err");
-    else adminStatus(ghErrorText(e), "err");
-  });
+  adminStatus("بجيب أحدث نسخة من GitHub…");
+  fetchRemoteContent().then(function(remote){
+    if (!remote.data){
+      adminContentSha = null;
+      adminStatus("لسه مفيش ملف محتوى في المستودع، أول نشر هيعمله.", "err");
+      return;
+    }
+    /* Update BOTH the panel data and the stored sha, so the next publish
+       starts from exactly what is live on GitHub. */
+    adminData = remote.data;
+    adminContentSha = remote.sha;
+    if (remote.rawAuth) ADMIN_AUTH = remote.rawAuth;
+    else if (adminData.adminAuth) ADMIN_AUTH = adminData.adminAuth;
+    adminEditing = null; adminConfirmDelete = null; adminDeletedIds = {};
+    setDirty(false); renderAdmin();
+    adminStatus("اتجابت أحدث نسخة منشورة من GitHub واتحدثت اللوحة بيها. عدّل عليها ودوس «نشر التعديلات».", "ok");
+  }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
 }
 function renderWorkFilter(){
   var cats = [["all", "الكل"], ["images", "الصور"], ["videos", "الفيديوهات"], ["motion", "موشن"], ["ai", "ذكاء اصطناعي"]];
@@ -2005,6 +2045,7 @@ function workAction(act, id){
   if (act === "delete"){
     if (adminConfirmDelete !== id){ adminConfirmDelete = id; renderWorkList(); return; }
     adminData.work.splice(idx, 1); adminConfirmDelete = null;
+    adminDeletedIds[id] = true; /* a conflict-retry merge must not resurrect it */
     if (adminEditing === id) adminEditing = null;
     setDirty(true); renderWorkFilter();
   }
@@ -2084,17 +2125,14 @@ function uploadImage(file, w){
       var name = slugOf(file.name.replace(/\.[a-z0-9]+$/i, "")) || "image";
       var path = "assets/uploads/" + Date.now() + "-" + name + "." + out.ext;
       adminStatus("برفع الصورة المضغوطة إلى GitHub…");
-      ghFetch("/contents/" + path, {
-        method: "PUT",
-        body: JSON.stringify({ message: "رفع صورة من لوحة التحكم: " + path, content: b64, branch: GH_BRANCH })
-      }).then(function(){
+      ghPutFileWithRetry(path, b64, "رفع صورة من لوحة التحكم: " + path).then(function(){
         w.img = path; adminPreview[w.id] = dataUrl; setDirty(true); renderWorkList();
         var kb = Math.round(out.blob.size / 1024);
         adminStatus("اترفعت الصورة (" + kb + "KB بعد الضغط) إلى " + path + " — دوس «نشر التعديلات» عشان تظهر في الموقع.", "ok");
       }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
     };
     reader.readAsDataURL(out.blob);
-  }).catch(function(e){ adminStatus(e.message, "err"); });
+  }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
 }
 function renderTextFields(){
   var box = document.getElementById("adminTextFields");
@@ -2155,6 +2193,96 @@ function putContent(data, sha, token){
   if (sha) body.sha = sha;
   return ghFetch("/contents/content.json", { method: "PUT", body: JSON.stringify(body) }, token);
 }
+/* ---- Robust publishing --------------------------------------------------
+   Root cause of "content.json does not match <sha>": the sha sent with
+   the PUT was not the file's current sha on GitHub (stale cached GET,
+   another tab publishing, or GitHub not yet consistent after a commit).
+   Fix: EVERY publish first GETs content.json fresh (no-store + cache
+   buster) for the current sha, PUTs with that sha, and on a 409/sha
+   mismatch automatically refetches and retries (up to 3 attempts).
+   The newest remote adminAuth is always preserved — a stale local copy
+   can never wipe the admin account — except when the publish itself is
+   the password change / first setup (opts.keepLocalAuth). */
+/* [publish-core:start] */
+function fetchRemoteContent(token){
+  return ghFetch("/contents/content.json?ref=" + GH_BRANCH + "&_=" + Date.now(),
+    { cache: "no-store" }, token)
+    .then(function(r){
+      var raw = JSON.parse(b64DecodeUtf8(r.content || ""));
+      return { data: fullData(raw), rawAuth: cleanAuth(raw && raw.adminAuth), sha: r.sha || null };
+    })
+    .catch(function(e){
+      if (e.status === 404) return { data: null, rawAuth: null, sha: null };
+      throw e;
+    });
+}
+function mergeMissingWork(local, remote){
+  /* On a conflict retry, keep work items that exist only in the newest
+     remote copy (published from another tab/session) instead of wiping
+     them — unless the user deliberately deleted them in this panel. */
+  if (!remote || !Array.isArray(remote.work)) return;
+  var have = {};
+  local.work.forEach(function(w){ have[w.id] = true; });
+  remote.work.forEach(function(w){
+    if (!have[w.id] && !adminDeletedIds[w.id]) local.work.push(clone(w));
+  });
+}
+function publishContentWithRetry(data, token, opts){
+  opts = opts || {};
+  var attempts = 0;
+  function attempt(){
+    attempts++;
+    return fetchRemoteContent(token).then(function(remote){
+      adminContentSha = remote.sha;
+      if (remote.rawAuth && (!data.adminAuth || !opts.keepLocalAuth)){
+        data.adminAuth = remote.rawAuth;
+        ADMIN_AUTH = remote.rawAuth;
+      }
+      if (attempts > 1 && remote.data) mergeMissingWork(data, remote.data);
+      return putContent(data, remote.sha, token).then(function(res){
+        if (res && res.content && res.content.sha) adminContentSha = res.content.sha;
+        return res;
+      });
+    }).catch(function(e){
+      if (isShaConflict(e) && attempts < 3){
+        var msg = "النسخة على GitHub اتحدثت لحظة النشر، بجلب أحدث نسخة وبحاول تاني تلقائياً…";
+        if (typeof opts.onStatus === "function") opts.onStatus(msg);
+        else adminStatus(msg);
+        return delayMs(700 * attempts).then(attempt);
+      }
+      throw e;
+    });
+  }
+  return attempt();
+}
+function ghPutFileWithRetry(path, b64, message, token){
+  /* Same fresh-sha + retry treatment for image upload commits: GET the
+     current file first (404 = new file, PUT without sha; existing file
+     = PUT with its fresh sha), retry once+ on sha conflict. */
+  var attempts = 0;
+  function attempt(){
+    attempts++;
+    return ghFetch("/contents/" + path + "?ref=" + GH_BRANCH + "&_=" + Date.now(),
+      { cache: "no-store" }, token)
+      .then(function(r){ return r.sha || null; })
+      .catch(function(e){ if (e.status === 404) return null; throw e; })
+      .then(function(sha){
+        var body = { message: message, content: b64, branch: GH_BRANCH };
+        if (sha) body.sha = sha;
+        return ghFetch("/contents/" + path,
+          { method: "PUT", body: JSON.stringify(body) }, token);
+      })
+      .catch(function(e){
+        if (isShaConflict(e) && attempts < 3){
+          adminStatus("الملف اتحدث على GitHub لحظة الرفع، بحاول تاني تلقائياً…");
+          return delayMs(700 * attempts).then(attempt);
+        }
+        throw e;
+      });
+  }
+  return attempt();
+}
+/* [publish-core:end] */
 function changePassword(){
   var current = document.getElementById("chgCurrent").value;
   var user = document.getElementById("chgUser").value.trim();
@@ -2179,10 +2307,17 @@ function changePassword(){
         var el = document.getElementById(id); if (el) el.value = "";
       });
       adminStatus("اتغيرت كلمة السر واتنشرت. الدخول الجاي هيبقى بالجديدة.", "ok");
-    });
-  }).catch(function(e){ adminStatus(e.message || ghErrorText(e), "err"); });
+    }, { keepLocalAuth: true });
+  }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
 }
-function publishAdmin(onDone){
+function publishAdmin(onDone, opts){
+  if (typeof onDone !== "function") onDone = null; /* click events land here */
+  opts = opts || {};
+  if (!adminData) return;
+  if (adminPublishing){
+    adminStatus("النشر شغال بالفعل، استنى لما يخلص.", "err");
+    return;
+  }
   var bad = adminData.work.filter(function(w){
     var imgOk = w.img || (w.type === "video" && youtubeId(w.videoUrl));
     return !w.ar || !w.en || !imgOk || (w.type === "video" && !w.videoUrl);
@@ -2194,18 +2329,23 @@ function publishAdmin(onDone){
   }
   var btns = [document.getElementById("adminPublish"), document.getElementById("adminPublish2")];
   btns.forEach(function(b){ if (b) b.disabled = true; });
-  adminStatus("بنشر على GitHub…");
-  ghFetch("/contents/content.json?ref=" + GH_BRANCH)
-    .then(function(r){ return putContent(adminData, r.sha); })
-    .catch(function(e){ if (e.status === 404) return putContent(adminData, null); throw e; })
+  adminPublishing = true;
+  adminStatus("بجلب أحدث نسخة من GitHub وبنشر التعديلات…");
+  /* Fresh sha on every publish + automatic retry on sha conflict;
+     the newest remote adminAuth is preserved (see publishContentWithRetry). */
+  publishContentWithRetry(adminData, null, { keepLocalAuth: !!opts.keepLocalAuth })
     .then(function(){
       RAW_CONTENT = clone(adminData);
+      adminDeletedIds = {};
       applyContent(adminData); setLang(lang, false); setDirty(false);
       adminStatus("اتنشرت التعديلات في GitHub، والموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً. حدّث الصفحة بعدها عشان تشوف النتيجة.", "ok");
-      if (typeof onDone === "function") onDone();
+      if (onDone) onDone();
     })
     .catch(function(e){ adminStatus(ghErrorText(e), "err"); })
-    .then(function(){ btns.forEach(function(b){ if (b) b.disabled = false; }); });
+    .then(function(){
+      adminPublishing = false;
+      btns.forEach(function(b){ if (b) b.disabled = false; });
+    });
 }
 document.getElementById("adminBtn").addEventListener("click", openAdmin);
 document.getElementById("adminClose").addEventListener("click", closeAdmin);

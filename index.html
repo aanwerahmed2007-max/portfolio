@@ -141,13 +141,11 @@
   .chip:hover{border-color:var(--ink)}
   .chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
   .chip[aria-pressed="true"] small{color:var(--acc-ink)}
-  /* ---- Images showcase: cinematic banner + Instagram-style rail ---- */
+  /* ---- Images showcase: calm crossfade banner + Instagram-style rail ---- */
   .banner{position:relative;width:100vw;left:50%;transform:translateX(-50%);height:min(78dvh,720px);min-height:440px;overflow:hidden;background:var(--panel);border-block:2px solid var(--ink)}
-  .banner .shot{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+  .banner .shot{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
   .banner .shot.on{opacity:1}
-  .banner .shot img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
-  .banner .shot.on img{animation:kenburns 7s ease-out forwards}
-  @keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.12) translateY(-1.5%)}}
+  .banner .shot img{width:100%;height:100%;object-fit:cover;object-position:center 42%;transform:none}
   .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#262626f2 4%,#26262680 34%,transparent 62%);pointer-events:none}
   .banner-open{position:absolute;inset:0;z-index:2;background:none;border:0;padding:0;width:100%}
   .banner-copy{position:absolute;z-index:3;inset-inline-start:max(22px,calc((100vw - 1240px)/2 + 22px));bottom:44px;max-width:min(760px,88vw);pointer-events:none;text-align:start}
@@ -686,7 +684,7 @@ function buildBanner(items){
   }
   function restart(){
     if (bannerTimer) clearInterval(bannerTimer);
-    if (!reducedMotion) bannerTimer = setInterval(function(){ show(cur + 1); }, 4500);
+    if (!reducedMotion) bannerTimer = setInterval(function(){ show(cur + 1); }, 6000);
   }
   dotEls.forEach(function(d){
     d.addEventListener("click", function(){ show(+d.dataset.i); restart(); });

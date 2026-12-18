@@ -322,7 +322,7 @@
   [dir="rtl"] .hero-sub,[dir="rtl"] .sec-sub,[dir="rtl"] .row p,
   [dir="rtl"] .job ul,[dir="rtl"] .contact p{line-height:1.95}
   [dir="rtl"] .tag{font-weight:700}
-  /* ---- Admin entry + in-site panel (Arabic, token-protected) ---- */
+  /* ---- Admin entry + in-site panel (Arabic, username/password) ---- */
   .admin-btn{
     position:fixed;z-index:95;inset-inline-end:14px;
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -1554,7 +1554,7 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowLeft") stepModal(lang === "ar" ? 1 : -1);
 });
 
-/* ---- Admin panel: edits content.json and commits it to GitHub -------- */
+/* ---- Admin panel: edits content.json, publishes via /api/admin ------ */
 var GH_REPO = "aanwerahmed2007-max/portfolio", GH_BRANCH = "main";
 var adminData = null, adminDirty = false, adminFilter = "all",
     adminEditing = null, adminTextLang = "ar", adminPreview = {},
@@ -1624,6 +1624,91 @@ function setDirty(v){
   if (adminDirty) adminFetchArmed = false;
   document.getElementById("adminDirty").textContent = adminDirty ? "● تعديلات غير منشورة" : "";
 }
+/* ---- Tokenless publishing via the site's own server ---------------------
+   Normal flow needs NO GitHub token in the browser: after the
+   username/password login, publish/upload POST to the same-origin
+   Cloudflare Pages Function /api/admin, which holds GITHUB_TOKEN as a
+   server-side secret and commits to GitHub itself. The password is kept
+   only in sessionStorage (this tab, cleared on logout) to authenticate
+   those calls; it is never written to localStorage. The old token flow
+   stays below as a collapsed emergency fallback. */
+var CREDS_KEY = "anwer-admin-creds";
+var serverState = "unknown"; /* unknown | ok | unconfigured */
+var tokenMode = false;       /* emergency fallback explicitly opened */
+function setCreds(user, password){
+  try { sessionStorage.setItem(CREDS_KEY, JSON.stringify({ user: user, password: password })); } catch (e) {}
+}
+function getCreds(){
+  try {
+    var c = JSON.parse(sessionStorage.getItem(CREDS_KEY) || "null");
+    return (c && c.user && c.password) ? c : null;
+  } catch (e) { return null; }
+}
+function clearCreds(){ try { sessionStorage.removeItem(CREDS_KEY); } catch (e) {} }
+function useServer(){ return !tokenMode && !!getCreds(); }
+function apiError(msg, status, notConfigured){
+  var e = new Error(msg); e.isApi = true; e.status = status || 0;
+  if (notConfigured) e.notConfigured = true;
+  return e;
+}
+var NOT_CONFIGURED_MSG = "خادم النشر لسه مش مهيأ على Cloudflare (دالة /api/admin أو متغير GITHUB_TOKEN لسه ما اتضافوش). تعديلاتك محفوظة في اللوحة زي ما هي. فعّل الإعداد مرة واحدة وبعدها النشر هيشتغل باسم المستخدم وكلمة السر بس، أو افتح «وضع التوكن الاحتياطي» تحت وانشر بيه دلوقتي.";
+function updateServerStatus(msg, kind){
+  var el = document.getElementById("serverStatus");
+  if (el){ el.textContent = msg || ""; el.className = "a-status" + (kind ? " " + kind : ""); }
+}
+function showTokenFallback(){
+  tokenMode = true;
+  var box = document.getElementById("tokenFallback");
+  var tog = document.getElementById("adminTokenToggle");
+  if (box) box.hidden = false;
+  if (tog) tog.textContent = "إخفاء وضع التوكن الاحتياطي والرجوع للنشر من غير توكن";
+}
+function adminApi(action, payload){
+  var creds = getCreds();
+  if (!creds)
+    return Promise.reject(apiError("سجّل دخولك باسم المستخدم وكلمة السر الأول.", 401));
+  var mark = "";
+  try { mark = sessionStorage.getItem("anwer-admin-unlocked") || ""; } catch (e) {}
+  var body = Object.assign(
+    { user: creds.user, password: creds.password, proof: mark, action: action },
+    payload || {});
+  return fetch("/api/admin", {
+    method: "POST", cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch (e) {}
+      if (r.ok && j && j.ok !== false){
+        serverState = "ok";
+        updateServerStatus("✓ متصل بخادم النشر — النشر ورفع الصور شغالين باسم المستخدم وكلمة السر بس، من غير توكن.", "ok");
+        return j;
+      }
+      if (r.status === 404 || r.status === 501 || !j){
+        serverState = "unconfigured";
+        updateServerStatus(NOT_CONFIGURED_MSG, "err");
+        throw apiError((j && j.error) || NOT_CONFIGURED_MSG, r.status, true);
+      }
+      if (r.status === 401)
+        throw apiError((j && j.error) || "اسم المستخدم أو كلمة السر غلط. سجّل خروج ودخول تاني.", 401);
+      throw apiError((j && j.error) || "حصل خطأ في خادم النشر. حاول تاني، تعديلاتك لسه موجودة في اللوحة.", r.status);
+    });
+  }).catch(function(e){
+    if (e && e.isApi) throw e;
+    var ne = apiError("مش قادر أوصل لخادم النشر. اتأكد من اتصال الإنترنت وحاول تاني، تعديلاتك لسه موجودة في اللوحة.", 0);
+    ne.isNetwork = true;
+    throw ne;
+  });
+}
+function pingServer(){
+  if (!getCreds() || tokenMode) return;
+  updateServerStatus("بنتأكد من اتصال خادم النشر…");
+  adminApi("ping", {}).catch(function(e){
+    if (e && e.notConfigured) adminStatus(NOT_CONFIGURED_MSG, "err");
+    else updateServerStatus(ghErrorText(e), "err");
+  });
+}
 function getToken(){
   var inp = document.getElementById("adminToken");
   var v = inp ? inp.value.trim() : "";
@@ -1645,7 +1730,7 @@ function b64DecodeUtf8(b64){
 function ghFetch(path, opts, tokenOverride){
   opts = opts || {};
   var token = tokenOverride || getToken();
-  if (!token) return Promise.reject(new Error("الصق توكن GitHub الأول في قسم التوكن فوق."));
+  if (!token) return Promise.reject(new Error("الصق توكن GitHub في وضع التوكن الاحتياطي الأول."));
   opts.headers = Object.assign({
     "Authorization": "Bearer " + token,
     "Accept": "application/vnd.github+json",
@@ -1675,6 +1760,7 @@ function ghFetch(path, opts, tokenOverride){
 function ghErrorText(e){
   e = e || {};
   var raw = String(e.ghMessage || e.message || "");
+  if (e.isApi && /[\u0600-\u06FF]/.test(raw)) return raw; /* server errors are already Arabic */
   if (e.isNetwork) return "مش قادر أوصل لـ GitHub. اتأكد من اتصال الإنترنت وحاول تاني.";
   if (e.status === 401) return "التوكن غير صالح أو منتهي. اعمل توكن جديد والصقه هنا.";
   if (e.status === 403 && /rate limit/i.test(raw))
@@ -1682,13 +1768,13 @@ function ghErrorText(e){
   if (e.status === 403) return "التوكن مش مسموح له. اتأكد إن Contents مضبوطة Read and write وإن المستودع المختار هو " + GH_REPO + ".";
   if (e.status === 404) return "مش لاقي المستودع أو الملف. اتأكد إن التوكن مختار له مستودع " + GH_REPO + " بالذات.";
   if (e.status === 409 || /does not match|sha/i.test(raw))
-    return "النسخة اللي على GitHub اتغيرت أثناء النشر، فالنشر وقف عشان ميضيّعش أي تعديل. دوس «جلب أحدث نسخة من GitHub» وبعدين «نشر التعديلات» تاني.";
+    return "النسخة اللي على GitHub اتغيرت أثناء النشر، فالنشر وقف عشان ميضيّعش أي تعديل. دوس «جلب أحدث نسخة منشورة» وبعدين «نشر التعديلات» تاني.";
   if (e.status === 422)
-    return "GitHub رفض النشر لأن البيانات مش مكتملة أو الملف اتغير. دوس «جلب أحدث نسخة من GitHub» وحاول تاني.";
+    return "GitHub رفض النشر لأن البيانات مش مكتملة أو الملف اتغير. دوس «جلب أحدث نسخة منشورة» وحاول تاني.";
   if (e.status === 429) return "GitHub حدّد عدد الطلبات مؤقتاً. استنى دقيقة وحاول تاني.";
   if (e.status >= 500) return "GitHub عنده مشكلة مؤقتة دلوقتي. استنى شوية وحاول تاني، تعديلاتك لسه موجودة في اللوحة.";
   if (/[؀-ۿ]/.test(raw)) return raw;
-  return "حصل خطأ غير متوقع أثناء الكلام مع GitHub. حاول تاني، ولو اتكرر دوس «جلب أحدث نسخة من GitHub» الأول.";
+  return "حصل خطأ غير متوقع أثناء الكلام مع GitHub. حاول تاني، ولو اتكرر دوس «جلب أحدث نسخة منشورة» الأول.";
 }
 function isShaConflict(e){
   if (!e) return false;
@@ -1808,7 +1894,11 @@ function openAdmin(){
     '<h3>🔒 لوحة التحكّم</h3><p class="sub">لحظة واحدة، بنجهّز تسجيل الدخول…</p></div></div>';
   CONTENT_READY.then(isUnlocked).then(function(ok){
     if (adminPanel.hidden) return;
-    if (ok) enterAdmin(); else renderLogin();
+    /* Server publishing needs the credentials from login (session only).
+       A leftover unlock mark without them means an older session: ask
+       for username/password again instead of failing at publish time. */
+    if (ok && getCreds()) enterAdmin();
+    else { if (!ok) clearCreds(); renderLogin(); }
   });
 }
 function enterAdmin(){
@@ -1826,9 +1916,10 @@ function enterAdmin(){
   if (keepEdits)
     adminStatus("عندك تعديلات لسه ما اتنشرتش من قبل ما تقفل اللوحة — لسه موجودة زي ما هي. دوس «نشر التعديلات» عشان تظهر في الموقع.", "err");
   document.getElementById("adminClose").focus();
+  pingServer();
 }
 function logoutAdmin(){
-  setUnlocked(null);
+  setUnlocked(null); clearCreds(); tokenMode = false; serverState = "unknown";
   adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; setDirty(false);
   adminStatus("");
   renderLogin();
@@ -1855,16 +1946,15 @@ function renderLogin(){
       '<input type="password" id="loginPass" aria-label="كلمة السر" dir="ltr" autocomplete="current-password" required /></label>' +
       '<p class="a-status" id="loginError" aria-live="polite"></p>' +
       '<button class="a-btn solid" type="submit" id="loginBtn">دخول</button>' +
-      '<p class="fine">النشر نفسه محمي بتوكن GitHub، وكلمة السر طبقة حماية إضافية للوحة. الدخول بيقعد مفتوح في تبويب المتصفح ده بس، وبيتقفل لما تقفله أو تدوس «تسجيل خروج».</p>' +
+      '<p class="fine">الدخول والنشر ورفع الصور باسم المستخدم وكلمة السر بس — من غير توكن. الدخول بيقعد مفتوح في تبويب المتصفح ده بس، وبيتقفل لما تقفله أو تدوس «تسجيل خروج».</p>' +
       "</form></div>";
     document.getElementById("loginForm").addEventListener("submit", function(e){
       e.preventDefault();
       var btn = document.getElementById("loginBtn");
       btn.disabled = true; loginError("");
-      checkPassword(ADMIN_AUTH,
-        document.getElementById("loginUser").value,
-        document.getElementById("loginPass").value
-      ).then(function(mark){
+      var loginUser = document.getElementById("loginUser").value.trim();
+      var loginPass = document.getElementById("loginPass").value;
+      checkPassword(ADMIN_AUTH, loginUser, loginPass).then(function(mark){
         btn.disabled = false;
         if (!mark){
           document.getElementById("loginPass").value = "";
@@ -1873,6 +1963,7 @@ function renderLogin(){
           return;
         }
         setUnlocked(mark);
+        setCreds(loginUser, loginPass);
         enterAdmin();
       }).catch(function(err){ btn.disabled = false; loginError(ghErrorText(err)); });
     });
@@ -1899,7 +1990,7 @@ function renderLogin(){
     '<input type="password" id="setupPass2" aria-label="تأكيد كلمة السر" dir="ltr" autocomplete="new-password" required /></label>' +
     '<p class="a-status" id="loginError" aria-live="polite"></p>' +
     '<button class="a-btn solid" type="submit" id="setupBtn">إنشاء الحساب وقفل اللوحة</button>' +
-    '<p class="fine">كلمة السر نفسها مش بتتخزن في أي مكان: اللي بيتنشر في ملف المحتوى بصمة مشفرة منها بس (PBKDF2/SHA-256). النشر نفسه محمي بالتوكن، وكلمة السر طبقة حماية إضافية للوحة.</p>' +
+    '<p class="fine">اللي بيتنشر في ملف المحتوى بصمة مشفرة من كلمة السر بس (PBKDF2/SHA-256). كلمة السر نفسها بتفضل في جلسة التبويب ده بس عشان النشر من الخادم، وبتتمسح مع تسجيل الخروج أو قفل التبويب. بعد الإنشاء ده مرة واحدة، الدخول والنشر هيبقوا باسم المستخدم وكلمة السر بس من غير توكن.</p>' +
     "</form></div>";
   document.getElementById("setupForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -1940,6 +2031,7 @@ function renderLogin(){
         RAW_CONTENT = clone(data);
         applyContent(data);
         setUnlocked(setupMark);
+        setCreds(user, pass);
         enterAdmin();
         adminStatus("اتعمل حساب الأدمن واتقفلت اللوحة بيه. من دلوقتي أي حد يدوس Admin هيتطلب منه اسم المستخدم وكلمة السر.", "ok");
       })
@@ -1956,8 +2048,17 @@ function renderAdmin(){
   try { savedToken = localStorage.getItem("anwer-gh-token") || ""; } catch (e) {}
   adminBody.innerHTML =
     '<p class="a-status" id="adminStatus" aria-live="polite"></p>' +
-    '<section class="admin-sec"><h3>توكن GitHub — مفتاح النشر</h3>' +
-    '<p class="sub">النشر بيتم بكتابة ملف <b dir="ltr">content.json</b> في مستودع <b dir="ltr">' + GH_REPO + '</b>، وCloudflare بيحدّث الموقع تلقائياً بعدها. التوكن بيتحفظ في متصفحك بس ومش بيتبعت لأي مكان غير GitHub.</p>' +
+    '<section class="admin-sec"><h3>النشر — من غير توكن</h3>' +
+    '<p class="sub">إنت داخل باسم المستخدم وكلمة السر بس. النشر ورفع الصور بيتموا عن طريق خادم الموقع على Cloudflare، والتوكن محفوظ هناك مرة واحدة ومش بيظهر هنا، وفي الوضع العادي مش محتاج أي توكن في متصفحك. لو كان فيه توكن قديم محفوظ من قبل، امسحه من وضع الاحتياطي تحت بعد ما تتأكد إن النشر من الخادم شغال. الموقع بيتحدّث تلقائياً بعد النشر خلال دقيقة تقريباً.</p>' +
+    '<p class="a-status" id="serverStatus" aria-live="polite">بنتأكد من اتصال خادم النشر…</p>' +
+    '<div class="a-row">' +
+    '<button class="a-btn small" id="adminFetchLatest" type="button">جلب أحدث نسخة منشورة</button>' +
+    '<button class="a-btn small" id="adminPing" type="button">اختبار اتصال النشر</button></div>' +
+    '<div class="a-row" style="margin-top:16px">' +
+    '<button class="a-btn small" id="adminTokenToggle" type="button" aria-expanded="' + tokenMode + '">' +
+    (tokenMode ? "إخفاء وضع التوكن الاحتياطي والرجوع للنشر من غير توكن" : "وضع التوكن الاحتياطي (للطوارئ بس)") + "</button></div>" +
+    '<div id="tokenFallback"' + (tokenMode ? "" : " hidden") + '>' +
+    '<p class="sub" style="margin-top:16px">ده وضع احتياطي لو خادم النشر مش مهيأ لسه: النشر بيتم من متصفحك مباشرة بتوكن GitHub لمستودع <b dir="ltr">' + GH_REPO + '</b>. طول ما الوضع ده مفتوح، النشر والرفع هيستخدموا التوكن بدل الخادم.</p>' +
     '<ol>' +
     '<li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء توكن GitHub</a> وسجّل دخولك.</li>' +
     '<li>اكتب اسماً للتوكن مثل <b dir="ltr">portfolio-admin</b> واختر مدة انتهاء.</li>' +
@@ -1968,12 +2069,11 @@ function renderAdmin(){
     '<input type="password" id="adminToken" aria-label="توكن GitHub" dir="ltr" autocomplete="off" placeholder="github_pat_…" value="' + esc(savedToken) + '" /></label>' +
     '<div class="a-row">' +
     '<button class="a-btn small solid" id="adminSaveToken" type="button">حفظ التوكن</button>' +
-    '<button class="a-btn small" id="adminTestToken" type="button">اختبار الاتصال</button>' +
-    '<button class="a-btn small" id="adminFetchLatest" type="button">جلب أحدث نسخة من GitHub</button>' +
-    '<button class="a-btn small danger" id="adminDeleteToken" type="button">حذف التوكن من المتصفح</button></div></section>' +
+    '<button class="a-btn small" id="adminTestToken" type="button">اختبار التوكن</button>' +
+    '<button class="a-btn small danger" id="adminDeleteToken" type="button">حذف التوكن من المتصفح</button></div></div></section>' +
 
     '<section class="admin-sec"><h3>حساب الأدمن — اسم المستخدم وكلمة السر</h3>' +
-    '<p class="sub">اللوحة مقفولة باسم المستخدم <b dir="ltr">' + esc(ADMIN_AUTH ? ADMIN_AUTH.user : "") + '</b>. تغيير كلمة السر بيحتاج كلمة السر الحالية، والنشر بيتم بتوكن GitHub اللي فوق. كلمة السر نفسها مش بتتخزن، بتتنشر بصمتها المشفرة بس.</p>' +
+    '<p class="sub">اللوحة مقفولة باسم المستخدم <b dir="ltr">' + esc(ADMIN_AUTH ? ADMIN_AUTH.user : "") + '</b>. تغيير كلمة السر بيحتاج كلمة السر الحالية، وبيتنشر عن طريق خادم الموقع من غير توكن. كلمة السر نفسها مش بتتخزن، بتتنشر بصمتها المشفرة بس.</p>' +
     '<div class="a-grid">' +
     '<label class="a-field"><span>كلمة السر الحالية</span>' +
     '<input type="password" id="chgCurrent" aria-label="كلمة السر الحالية" dir="ltr" autocomplete="current-password" /></label>' +
@@ -2002,7 +2102,7 @@ function renderAdmin(){
     '<div id="adminContactFields"></div></section>' +
 
     '<div class="a-row"><button class="a-btn solid" id="adminPublish2" type="button">نشر التعديلات على الموقع</button>' +
-    '<span class="a-status">النشر بيكتب content.json في GitHub، والموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً.</span></div>';
+    '<span class="a-status">النشر بيتم عن طريق خادم الموقع، والموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً.</span></div>';
 
   document.getElementById("adminSaveToken").addEventListener("click", function(){
     var v = document.getElementById("adminToken").value.trim();
@@ -2022,6 +2122,22 @@ function renderAdmin(){
     }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
   });
   document.getElementById("adminFetchLatest").addEventListener("click", fetchLatest);
+  document.getElementById("adminPing").addEventListener("click", function(){
+    if (tokenMode){ adminStatus("وضع التوكن الاحتياطي مفتوح، فالنشر هيستخدم التوكن. اقفله عشان ترجع للنشر من غير توكن.", "err"); return; }
+    adminStatus("بختبر اتصال خادم النشر…");
+    adminApi("ping", {}).then(function(){
+      adminStatus("خادم النشر متصل وجاهز — النشر شغال باسم المستخدم وكلمة السر بس.", "ok");
+    }).catch(function(e){
+      if (e && e.notConfigured) showTokenFallback();
+      adminStatus(ghErrorText(e), "err");
+    });
+  });
+  document.getElementById("adminTokenToggle").addEventListener("click", function(){
+    tokenMode = !tokenMode;
+    renderAdmin();
+    if (tokenMode) adminStatus("فتحت وضع التوكن الاحتياطي: النشر والرفع هيستخدموا التوكن لحد ما تقفله.", "err");
+    else { adminStatus("رجعت للنشر من غير توكن عن طريق خادم الموقع.", "ok"); pingServer(); }
+  });
   document.getElementById("adminChangePass").addEventListener("click", changePassword);
   document.getElementById("adminAddWork").addEventListener("click", addWorkItem);
   document.getElementById("adminPublish2").addEventListener("click", publishAdmin);
@@ -2039,15 +2155,15 @@ function renderAdmin(){
 function fetchLatest(){
   if (adminDirty && !adminFetchArmed){
     adminFetchArmed = true;
-    adminStatus("عندك تعديلات لسه ما اتنشرتش، وجلب أحدث نسخة هيمسحها ويرجع للمنشور. لو متأكد دوس «جلب أحدث نسخة من GitHub» مرة تانية.", "err");
+    adminStatus("عندك تعديلات لسه ما اتنشرتش، وجلب أحدث نسخة هيمسحها ويرجع للمنشور. لو متأكد دوس «جلب أحدث نسخة منشورة» مرة تانية.", "err");
     return;
   }
   adminFetchArmed = false;
-  adminStatus("بجيب أحدث نسخة من GitHub…");
+  adminStatus("بجيب أحدث نسخة منشورة…");
   fetchRemoteContent().then(function(remote){
     if (!remote.data){
       adminContentSha = null;
-      adminStatus("لسه مفيش ملف محتوى في المستودع، أول نشر هيعمله.", "err");
+      adminStatus("لسه مفيش ملف محتوى منشور، أول نشر هيعمله.", "err");
       return;
     }
     /* Update BOTH the panel data and the stored sha, so the next publish
@@ -2059,8 +2175,11 @@ function fetchLatest(){
     adminEditing = null; adminConfirmDelete = null; adminDeletedIds = {};
     adminPreview = {}; adminUploadMsg = null;
     setDirty(false); renderAdmin();
-    adminStatus("اتجابت أحدث نسخة منشورة من GitHub واتحدثت اللوحة بيها. عدّل عليها ودوس «نشر التعديلات».", "ok");
-  }).catch(function(e){ adminStatus(ghErrorText(e), "err"); });
+    adminStatus("اتجابت أحدث نسخة منشورة واتحدثت اللوحة بيها. عدّل عليها ودوس «نشر التعديلات».", "ok");
+  }).catch(function(e){
+    if (e && e.notConfigured) showTokenFallback();
+    adminStatus(ghErrorText(e), "err");
+  });
 }
 function renderWorkFilter(){
   var cats = [["all", "الكل"], ["images", "الصور"], ["videos", "الفيديوهات"], ["motion", "موشن"], ["ai", "ذكاء اصطناعي"]];
@@ -2293,6 +2412,7 @@ function uploadImage(file, w){
   renderWorkList();
   setUploadMsg(id, "⏳ اخترت صورة جديدة — بضغطها وبجهّزها للرفع… استنى لما تخلص.");
   function fail(e){
+    if (e && e.notConfigured) showTokenFallback();
     adminUploadsPending--;
     delete adminPreview[id]; /* preview back to the currently saved image */
     renderWorkList();
@@ -2307,7 +2427,7 @@ function uploadImage(file, w){
       var b64 = dataUrl.split(",")[1] || "";
       var name = slugOf(file.name.replace(/\.[a-z0-9]+$/i, "")) || "image";
       var path = "assets/uploads/" + Date.now() + "-" + name + "." + out.ext;
-      setUploadMsg(id, "⏳ برفع الصورة الجديدة إلى GitHub…");
+      setUploadMsg(id, "⏳ برفع الصورة الجديدة للموقع…");
       ghPutFileWithRetry(path, b64, "رفع صورة من لوحة التحكم: " + path).then(function(){
         adminUploadsPending--;
         /* Re-find the item: adminData may have been reloaded while the
@@ -2415,6 +2535,14 @@ function putContent(data, sha, token){
    the password change / first setup (opts.keepLocalAuth). */
 /* [publish-core:start] */
 function fetchRemoteContent(token){
+  if (!token && useServer()){
+    return adminApi("fetch", {}).then(function(res){
+      if (!res || !res.content) return { data: null, rawAuth: null, sha: null };
+      return { data: fullData(res.content),
+        rawAuth: cleanAuth(res.content && res.content.adminAuth),
+        sha: res.sha || null };
+    });
+  }
   return ghFetch("/contents/content.json?ref=" + GH_BRANCH + "&_=" + Date.now(),
     { cache: "no-store" }, token)
     .then(function(r){
@@ -2439,6 +2567,23 @@ function mergeMissingWork(local, remote){
 }
 function publishContentWithRetry(data, token, opts){
   opts = opts || {};
+  if (!token && useServer()){
+    /* The server re-reads content.json from GitHub, preserves the stored
+       adminAuth (unless this publish IS the password change), merges in
+       work published elsewhere, and retries on sha conflicts itself. */
+    return adminApi("publish", {
+      content: publishableData(data),
+      changeAuth: !!opts.keepLocalAuth,
+      deletedIds: Object.keys(adminDeletedIds)
+    }).then(function(res){
+      if (res && res.sha) adminContentSha = res.sha;
+      if (res && res.adminAuth && !opts.keepLocalAuth){
+        data.adminAuth = cleanAuth(res.adminAuth) || data.adminAuth;
+        ADMIN_AUTH = data.adminAuth;
+      }
+      return res;
+    });
+  }
   var attempts = 0;
   function attempt(){
     attempts++;
@@ -2466,6 +2611,8 @@ function publishContentWithRetry(data, token, opts){
   return attempt();
 }
 function ghPutFileWithRetry(path, b64, message, token){
+  if (!token && useServer())
+    return adminApi("upload", { path: path, base64: b64, message: message });
   /* Same fresh-sha + retry treatment for image upload commits: GET the
      current file first (404 = new file, PUT without sha; existing file
      = PUT with its fresh sha), retry once+ on sha conflict. */
@@ -2498,7 +2645,7 @@ function changePassword(){
   var user = document.getElementById("chgUser").value.trim();
   var pass = document.getElementById("chgPass").value;
   var pass2 = document.getElementById("chgPass2").value;
-  if (!getToken()){ adminStatus("الصق توكن GitHub في قسم التوكن فوق الأول، التغيير بيتنشر بيه.", "err"); return; }
+  if (!getCreds() && !getToken()){ adminStatus("سجّل دخولك الأول عشان تغيير كلمة السر يتنشر.", "err"); return; }
   if (!user){ adminStatus("اكتب اسم المستخدم.", "err"); return; }
   if (pass.length < 8){ adminStatus("كلمة السر الجديدة قصيرة، خليها 8 حروف على الأقل.", "err"); return; }
   if (pass !== pass2){ adminStatus("كلمتين السر الجداد مش زي بعض.", "err"); return; }
@@ -2513,6 +2660,7 @@ function changePassword(){
     adminStatus("بننشر كلمة السر الجديدة…");
     publishAdmin(function(){
       setUnlocked(made.mark);
+      setCreds(user, pass);
       ["chgCurrent", "chgPass", "chgPass2"].forEach(function(id){
         var el = document.getElementById(id); if (el) el.value = "";
       });
@@ -2552,7 +2700,7 @@ function publishAdmin(onDone, opts){
   var btns = [document.getElementById("adminPublish"), document.getElementById("adminPublish2")];
   btns.forEach(function(b){ if (b) b.disabled = true; });
   adminPublishing = true;
-  adminStatus("بجلب أحدث نسخة من GitHub وبنشر التعديلات…");
+  adminStatus(tokenMode ? "بجلب أحدث نسخة وبنشر التعديلات بالتوكن الاحتياطي…" : "بنشر التعديلات على الموقع عن طريق الخادم…");
   /* Fresh sha on every publish + automatic retry on sha conflict;
      the newest remote adminAuth is preserved (see publishContentWithRetry). */
   publishContentWithRetry(adminData, null, { keepLocalAuth: !!opts.keepLocalAuth })
@@ -2560,10 +2708,11 @@ function publishAdmin(onDone, opts){
       RAW_CONTENT = clone(adminData);
       adminDeletedIds = {};
       applyContent(adminData); setLang(lang, false); setDirty(false);
-      adminStatus("اتنشرت التعديلات في GitHub، والموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً. حدّث الصفحة بعدها عشان تشوف النتيجة.", "ok");
+      adminStatus("اتنشرت التعديلات ✓ الموقع بيتحدّث على Cloudflare خلال دقيقة تقريباً. حدّث الصفحة بعدها عشان تشوف النتيجة.", "ok");
       if (onDone) onDone();
     })
     .catch(function(e){
+      if (e && e.notConfigured) showTokenFallback();
       adminStatus(ghErrorText(e), "err");
       if (typeof opts.onFail === "function") opts.onFail();
     })

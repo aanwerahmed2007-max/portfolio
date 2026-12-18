@@ -745,9 +745,9 @@
   },
   "adminAuth": {
     "user": "anwer",
-    "salt": "8ed7ae8f8dcb22608d762fa932d68b4d",
-    "hash": "074af07023be503eb560b8077820346d7b1da487462d6ea15011945006227622",
-    "sessionHash": "8761504287912955ea06c9e64dd7c69b617267dad59bfe127031405d7c24a3e2",
+    "salt": "d8d707cf8f237d4471c1377a5ce811df",
+    "hash": "5c011ac382f3bc3a2526fc4050ebb0479571033ced28dfcff2e72813d2afb3bb",
+    "sessionHash": "c5825f2f3c3e61f2cffaae90ccb485c645f608e734d4712fc6bb33c36e097c7e",
     "iterations": 310000
   }
 }

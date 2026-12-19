@@ -12,9 +12,12 @@
 // Request JSON: { user, password, proof, action, ... }
 //   action "ping":    verify credentials + server configured -> { ok, configured }
 //   action "fetch":   -> { ok, content, sha }  (latest content.json from GitHub)
-//   action "publish": { content, changeAuth?, themeChanged?, deletedIds? }
+//   action "publish": { content, changeAuth?, themeChanged?,
+//                        galleryChanged?, deletedIds? }
 //                     -> commits content.json; the stored site palette
-//                        (content.theme) survives unless themeChanged
+//                        (content.theme) survives unless themeChanged,
+//                        and each campaign's gallery[] (plus a custom
+//                        cover flag) survives unless galleryChanged
 //   action "upload":  { path, base64, message } -> commits one image file
 //   action "stats":   -> last-30-days analytics aggregates from the
 //                        ANALYTICS_KV binding (see functions/api/track.js);
@@ -152,6 +155,20 @@ function cleanTheme(t) {
   return out;
 }
 
+// Campaign gallery: extra images inside one work item, in flip order,
+// in addition to the cover img. Paths under assets/uploads/ or URLs only;
+// data URIs never belong in content.json.
+function cleanGallery(g) {
+  if (!Array.isArray(g)) return [];
+  const out = [];
+  for (const raw of g) {
+    const src = String(raw || "").trim();
+    if (!src || src.length > 2048 || /^(data:|javascript:|blob:)/i.test(src)) continue;
+    if (out.length < 40) out.push(src);
+  }
+  return out;
+}
+
 async function verifyCredentials(auth, user, password, proof) {
   if (!auth) return false;
   if (String(user || "").trim().toLowerCase() !== auth.user.toLowerCase()) return false;
@@ -204,6 +221,37 @@ async function publish(env, body) {
     } else {
       out.theme = cleanTheme(out.theme) || { ...THEME_DEFAULT };
     }
+    // Campaign galleries survive every publish that did not itself edit
+    // them (galleryChanged) — a stale panel, a theme-only publish, or
+    // old cached code that strips gallery[] can never wipe a campaign's
+    // images. Deleting/reordering/cover-swap publishes send
+    // galleryChanged:true and are applied exactly as sent.
+    // A custom cover flag is likewise preserved when the incoming item
+    // omits it and the cover did not deliberately change back to a
+    // built-in path.
+    if (remote.raw && Array.isArray(remote.raw.work)) {
+      const remoteById = new Map(remote.raw.work.filter((w) => w && w.id).map((w) => [w.id, w]));
+      for (const w of out.work) {
+        if (!w || typeof w !== "object") continue;
+        const r = remoteById.get(w.id);
+        if (r && body.galleryChanged !== true && cleanGallery(r.gallery).length)
+          w.gallery = cleanGallery(r.gallery);
+        else
+          w.gallery = cleanGallery(w.gallery);
+        if (!w.gallery.length) delete w.gallery;
+        if (r && w.customImage === undefined && r.customImage &&
+            (w.img === r.img || (w.img && !/^assets\/(work|thumbs)\//.test(String(w.img)))))
+          w.customImage = true;
+        if (!w.customImage) delete w.customImage;
+      }
+    } else {
+      for (const w of out.work) {
+        if (!w || typeof w !== "object") continue;
+        w.gallery = cleanGallery(w.gallery);
+        if (!w.gallery.length) delete w.gallery;
+        if (!w.customImage) delete w.customImage;
+      }
+    }
     // Keep work items published from elsewhere that this panel has not
     // seen (and did not deliberately delete).
     if (remote.raw && Array.isArray(remote.raw.work)) {
@@ -217,8 +265,13 @@ async function publish(env, body) {
     const put = { message: "تحديث محتوى الموقع من لوحة التحكم", content: b64EncodeUtf8(text), branch: BRANCH };
     if (remote.sha) put.sha = remote.sha;
     const r = await gh(env, "/contents/content.json", { method: "PUT", body: put });
-    if (r.ok)
-      return json({ ok: true, sha: (r.data.content && r.data.content.sha) || null, adminAuth: out.adminAuth || null, theme: out.theme });
+    if (r.ok) {
+      const galleries = {};
+      for (const w of out.work)
+        if (w && w.id) galleries[w.id] = cleanGallery(w.gallery);
+      return json({ ok: true, sha: (r.data.content && r.data.content.sha) || null,
+        adminAuth: out.adminAuth || null, theme: out.theme, galleries });
+    }
     if (isConflict(r) && attempt < 3) { await delay(700 * attempt); continue; }
     return fail(502, "GitHub رفض النشر دلوقتي (خطأ " + r.status + "). حاول تاني بعد شوية، تعديلاتك لسه موجودة في اللوحة.");
   }

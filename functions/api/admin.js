@@ -13,11 +13,13 @@
 //   action "ping":    verify credentials + server configured -> { ok, configured }
 //   action "fetch":   -> { ok, content, sha }  (latest content.json from GitHub)
 //   action "publish": { content, changeAuth?, themeChanged?,
-//                        galleryChanged?, deletedIds? }
+//                        galleryChanged?, videosChanged?, deletedIds? }
 //                     -> commits content.json; the stored site palette
 //                        (content.theme) survives unless themeChanged,
-//                        and each campaign's gallery[] (plus a custom
-//                        cover flag) survives unless galleryChanged
+//                        each campaign's gallery[] (plus a custom cover
+//                        flag) survives unless galleryChanged, and each
+//                        video album's videos[] survives unless
+//                        videosChanged
 //   action "upload":  { path, base64, message } -> commits one image file
 //   action "stats":   -> last-30-days analytics aggregates from the
 //                        ANALYTICS_KV binding (see functions/api/track.js);
@@ -169,6 +171,49 @@ function cleanGallery(g) {
   return out;
 }
 
+// Video album: grouped videos inside one work item,
+// videos:[{url, ar, en, thumb?}, ...] with videoUrl as the first/cover
+// video. Mirrors the client's cleanVideos exactly; data URIs and script
+// URLs never belong in content.json.
+function cleanVideos(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const raw of v) {
+    if (out.length >= 40) break;
+    const e = typeof raw === "string" ? { url: raw } : raw;
+    if (!e || typeof e !== "object") continue;
+    const url = String(e.url || "").trim();
+    if (!url || url.length > 2048 || /^(data:|javascript:|blob:)/i.test(url)) continue;
+    if (!/^https?:\/\//i.test(url) && !/^[\w-]{20,}$/.test(url)) continue;
+    const entry = {
+      url,
+      ar: String(e.ar || "").trim().slice(0, 200),
+      en: String(e.en || "").trim().slice(0, 200),
+    };
+    const thumb = String(e.thumb || "").trim();
+    if (thumb && thumb.length <= 2048 && !/^(data:|javascript:|blob:)/i.test(thumb) &&
+        (/^https?:\/\//i.test(thumb) || /^assets\//.test(thumb)))
+      entry.thumb = thumb;
+    out.push(entry);
+  }
+  return out;
+}
+
+// Reconcile videos[] with videoUrl (the cover), mirroring the client:
+// cover already in the list moves to the front; a list holding only the
+// extra videos gets the cover prepended. Either shape publishes as one
+// album whose first video is videoUrl.
+function normalizeVideos(w) {
+  const list = cleanVideos(w && w.videos);
+  const videoUrl = String((w && w.videoUrl) || "").trim();
+  if (!list.length || !videoUrl) return list;
+  const idx = list.findIndex((e) => e.url === videoUrl);
+  if (idx > 0) list.unshift(list.splice(idx, 1)[0]);
+  else if (idx < 0)
+    list.unshift({ url: videoUrl, ar: String((w && w.ar) || ""), en: String((w && w.en) || "") });
+  return list.slice(0, 40);
+}
+
 async function verifyCredentials(auth, user, password, proof) {
   if (!auth) return false;
   if (String(user || "").trim().toLowerCase() !== auth.user.toLowerCase()) return false;
@@ -226,6 +271,9 @@ async function publish(env, body) {
     // old cached code that strips gallery[] can never wipe a campaign's
     // images. Deleting/reordering/cover-swap publishes send
     // galleryChanged:true and are applied exactly as sent.
+    // Video albums get the same protection: they survive every publish
+    // that did not itself edit them (videosChanged), so a stale panel or
+    // old cached code that strips videos[] can never wipe an album.
     // A custom cover flag is likewise preserved when the incoming item
     // omits it and the cover did not deliberately change back to a
     // built-in path.
@@ -239,6 +287,12 @@ async function publish(env, body) {
         else
           w.gallery = cleanGallery(w.gallery);
         if (!w.gallery.length) delete w.gallery;
+        if (r && body.videosChanged !== true && cleanVideos(r.videos).length > 1)
+          w.videos = normalizeVideos(r);
+        else
+          w.videos = normalizeVideos(w);
+        if (w.videos.length > 1) w.videoUrl = w.videos[0].url;
+        else delete w.videos;
         if (r && w.customImage === undefined && r.customImage &&
             (w.img === r.img || (w.img && !/^assets\/(work|thumbs)\//.test(String(w.img)))))
           w.customImage = true;
@@ -249,6 +303,9 @@ async function publish(env, body) {
         if (!w || typeof w !== "object") continue;
         w.gallery = cleanGallery(w.gallery);
         if (!w.gallery.length) delete w.gallery;
+        w.videos = normalizeVideos(w);
+        if (w.videos.length > 1) w.videoUrl = w.videos[0].url;
+        else delete w.videos;
         if (!w.customImage) delete w.customImage;
       }
     }
@@ -257,7 +314,12 @@ async function publish(env, body) {
     if (remote.raw && Array.isArray(remote.raw.work)) {
       const have = new Set(out.work.map((w) => w && w.id));
       for (const w of remote.raw.work)
-        if (w && !have.has(w.id) && !deleted.has(String(w.id))) out.work.push(w);
+        if (w && !have.has(w.id) && !deleted.has(String(w.id))) {
+          w.videos = normalizeVideos(w);
+          if (w.videos.length > 1) w.videoUrl = w.videos[0].url;
+          else delete w.videos;
+          out.work.push(w);
+        }
     }
     const text = JSON.stringify(out, null, 2) + "\n";
     if (text.length > 2 * 1024 * 1024)
@@ -267,10 +329,14 @@ async function publish(env, body) {
     const r = await gh(env, "/contents/content.json", { method: "PUT", body: put });
     if (r.ok) {
       const galleries = {};
+      const videos = {};
       for (const w of out.work)
-        if (w && w.id) galleries[w.id] = cleanGallery(w.gallery);
+        if (w && w.id) {
+          galleries[w.id] = cleanGallery(w.gallery);
+          videos[w.id] = normalizeVideos(w);
+        }
       return json({ ok: true, sha: (r.data.content && r.data.content.sha) || null,
-        adminAuth: out.adminAuth || null, theme: out.theme, galleries });
+        adminAuth: out.adminAuth || null, theme: out.theme, galleries, videos });
     }
     if (isConflict(r) && attempt < 3) { await delay(700 * attempt); continue; }
     return fail(502, "GitHub رفض النشر دلوقتي (خطأ " + r.status + "). حاول تاني بعد شوية، تعديلاتك لسه موجودة في اللوحة.");

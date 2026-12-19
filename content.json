@@ -5,13 +5,14 @@
       "id": "social-campaign",
       "cat": "images",
       "type": "image",
-      "img": "assets/work/social-campaign.jpg",
+      "img": "assets/uploads/1797665873011-image.webp",
       "videoUrl": "",
       "en": "Social Media Campaigns",
       "ar": "حملات سوشيال ميديا",
       "featured": false,
       "featuredOrder": 99,
-      "visible": true
+      "visible": true,
+      "customImage": true
     },
     {
       "id": "national-campaign",
@@ -747,7 +748,7 @@
     "user": "anwer",
     "salt": "d8d707cf8f237d4471c1377a5ce811df",
     "hash": "5c011ac382f3bc3a2526fc4050ebb0479571033ced28dfcff2e72813d2afb3bb",
-    "sessionHash": "c5825f2f3c3e61f2cffaae90ccb485c645f608e734d4712fc6bb33c36e097c7e",
-    "iterations": 310000
+    "iterations": 310000,
+    "sessionHash": "c5825f2f3c3e61f2cffaae90ccb485c645f608e734d4712fc6bb33c36e097c7e"
   }
 }

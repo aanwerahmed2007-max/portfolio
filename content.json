@@ -1,765 +1,773 @@
 {
-  "version": 1,
-  "work": [
-    {
-      "id": "social-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/uploads/1797665873011-image.webp",
-      "videoUrl": "",
-      "en": "Social Media Campaigns",
-      "ar": "حملات سوشيال ميديا",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true,
-      "customImage": true
-    },
-    {
-      "id": "national-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/uploads/1797671502122-image.webp",
-      "videoUrl": "",
-      "en": "National Day Campaign",
-      "ar": "حملة اليوم الوطني",
-      "featured": true,
-      "featuredOrder": 1,
-      "visible": true,
-      "customImage": true
-    },
-    {
-      "id": "ramadan-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/ramadan-campaign.jpg",
-      "videoUrl": "",
-      "en": "Ramadan Campaign",
-      "ar": "حملة رمضان",
-      "featured": true,
-      "featuredOrder": 2,
-      "visible": true
-    },
-    {
-      "id": "portraits-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/portraits-campaign.jpg",
-      "videoUrl": "",
-      "en": "Portrait Campaign Series",
-      "ar": "سلسلة بورتريهات",
-      "featured": true,
-      "featuredOrder": 0,
-      "visible": true
-    },
-    {
-      "id": "characters-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/characters-campaign.jpg",
-      "videoUrl": "",
-      "en": "Character Campaign",
-      "ar": "حملة شخصيات",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "heritage-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/heritage-campaign.jpg",
-      "videoUrl": "",
-      "en": "Heritage Campaign",
-      "ar": "حملة تراثية",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "telecom-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/telecom-campaign.jpg",
-      "videoUrl": "",
-      "en": "Offers Campaign",
-      "ar": "حملة عروض",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "offer-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/offer-campaign.jpg",
-      "videoUrl": "",
-      "en": "Promotional Design",
-      "ar": "تصميم ترويجي",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "food-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/food-campaign.jpg",
-      "videoUrl": "",
-      "en": "Food & Restaurant Campaign",
-      "ar": "حملة مطاعم",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "restaurant-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/restaurant-campaign.jpg",
-      "videoUrl": "",
-      "en": "Restaurant Social Design",
-      "ar": "تصميم سوشيال مطعم",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "dental-social",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/dental-social.jpg",
-      "videoUrl": "",
-      "en": "Dental Clinic Social Media",
-      "ar": "سوشيال عيادات أسنان",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "dental-cards",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/dental-cards.jpg",
-      "videoUrl": "",
-      "en": "Clinic Service Cards",
-      "ar": "بطاقات خدمات العيادة",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "brand-cards",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/brand-cards.jpg",
-      "videoUrl": "",
-      "en": "Brand Design Series",
-      "ar": "سلسلة تصاميم براند",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "desert-campaign",
-      "cat": "images",
-      "type": "image",
-      "img": "assets/work/desert-campaign.jpg",
-      "videoUrl": "",
-      "en": "Desert Campaign Collage",
-      "ar": "حملة صحراوية",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-1",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-1.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1ixplRcFx3Ewyilu2Rzvb-zsxFRiIXMxb/view",
-      "en": "Riyadh Character",
-      "ar": "شخصية الرياض",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-2",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-2.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1-NkMfthplf1wqQrf6vHkcD1fh2DdmmPF/view",
-      "en": "Aaji Character — Arar",
-      "ar": "شخصية عاجي — عرعر",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-3",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-3.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1km_KYO-KDYJjnux1FV1-iJluivOj-He1/view",
-      "en": "Summer Offers",
-      "ar": "عروض الصيف",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-4",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-4.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1MrZmqoMi2Qe1JbpzuVOwkBb3caiyi5qJ/view",
-      "en": "Heritage Scene",
-      "ar": "مشهد تراثي",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-5",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-5.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1WResv8Tm4Q4JEZ5tSlK0kBU7bJ_w120S/view",
-      "en": "Offers Billboard",
-      "ar": "العروض ما خلصت",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-6",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-6.jpg",
-      "videoUrl": "https://drive.google.com/file/d/14fGaMFrzeesRfR4jAtN8pSEJiN6leayn/view",
-      "en": "Orthodontics Film",
-      "ar": "تقويم الأسنان",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-7",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-7.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1cOEHJTSPyU64ivZmXt0Y2M697MttTZZq/view",
-      "en": "Abha Film",
-      "ar": "فيديو أبها",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-8",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-8.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1aannRJHC5Cc3WzI6KlIENgeODpojL8rU/view",
-      "en": "Dental Implants Film",
-      "ar": "زراعة الأسنان",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-1",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-1.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1TK0PVvRIEZerL9Lph1mSX_22tQBSGrGO/view",
-      "en": "Summer Offers",
-      "ar": "عروض الصيف",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-2",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-2.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1pYcZhB3Rj2_D7HW-604zy-WTlYJTqbO1/view",
-      "en": "National Day Film",
-      "ar": "فيديو اليوم الوطني",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-3",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-3.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1_IQRM4XT6cVXCdpeyQDSGyKp-MkXLA9M/view",
-      "en": "Prosthetics — Arar",
-      "ar": "تركيبات — عرعر",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-4",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-4.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1QbOL_quOiqomDNafpIj8DPodu-mHevte/view",
-      "en": "Eid & Mother's Day",
-      "ar": "العيد ويوم الأم",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-5",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-5.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1pPpkIV1LlkBAwd5Fejy2fA9X7Kekhuds/view",
-      "en": "Clinic Services",
-      "ar": "خدمات العيادة",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-6",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-6.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1gAfYBXFqe3VYptDWpbmEHUh4Y95CkGLm/view",
-      "en": "Animated Identity",
-      "ar": "هوية متحركة",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-7",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-7.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1MGZ8Hnxxcdw6448HRo4JUgsi1vkYYLzA/view",
-      "en": "Smiles",
-      "ar": "ابتسامات",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-1",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-1.jpg",
-      "videoUrl": "https://drive.google.com/file/d/12uKZlvAtEgl1QVXuZRw7dFqXXbCX_Jij/view",
-      "en": "Tabuk Doctors",
-      "ar": "أطباء تبوك",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-2",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-2.jpg",
-      "videoUrl": "https://drive.google.com/file/d/12I0DFX1Msp-OuTryGB0lyxDMe8q27zoR/view",
-      "en": "Dr. Mostafa Mounir",
-      "ar": "الدكتور مصطفى منير",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-3",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-3.jpg",
-      "videoUrl": "https://drive.google.com/file/d/16qNAImVxRJFX3yXlRMStujPToVBS1soK/view",
-      "en": "Dr. Samar",
-      "ar": "الدكتورة سمر",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-4",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-4.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1zJp_cPbs00nMyeqVFAUext5hk8iyWOWw/view",
-      "en": "Dr. Ahmed Hammad",
-      "ar": "الدكتور أحمد حماد",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-5",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-5.jpg",
-      "videoUrl": "https://drive.google.com/file/d/12Lj4v18cL6lahkisUBCLNA6qfU3bnSca/view",
-      "en": "Dr. Diana",
-      "ar": "الدكتورة ديانا",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-6",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-6.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1BY1v2i9a-AQwCEopiSle1oR7bD1_53J0/view",
-      "en": "Behind the Scenes",
-      "ar": "كواليس التصوير",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-7",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-7.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1gjsuhWxErFsAb9znjUllWMGTm6i5arlP/view",
-      "en": "Dr. Raquel Mendoza",
-      "ar": "د. راكيل مندوزا",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "montage-8",
-      "cat": "videos",
-      "type": "video",
-      "img": "assets/thumbs/montage-8.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1xfDSCUi_IfrXBOiteW_SaBDmhYNHmL3B/view",
-      "en": "Dr. Maha Elshater",
-      "ar": "دكتورة مها الشاطر",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    }
-  ],
-  "texts": {
-    "en": {
-      "title": "Anwer Elsayed — Portfolio",
-      "logo": "ANWER ELSAYED<sup>©</sup>",
-      "navWork": "Work",
-      "navServices": "Services",
-      "navExp": "Experience",
-      "navHire": "Hire me",
-      "navContact": "Contact",
-      "kicker": "Available for new projects — Riyadh, Saudi Arabia",
-      "h1": "ANWER<br /><span class=\"line2\">ELSAYED</span><span class=\"acc\">.</span>",
-      "roles": "Senior Graphic Designer <i>/</i> AI Creative Designer <i>/</i> Motion Graphics <i>/</i> Brand Identity",
-      "heroSub": "6+ years turning ideas into complete visual campaigns — from concept and creative scripting to design, motion, AI-powered video and final production for brands across Saudi Arabia and Egypt.",
-      "ctaWork": "▶&nbsp; View my work",
-      "ctaWhats": "WhatsApp me",
-      "stat1": "Years of experience",
-      "stat2": "Creative assets designed",
-      "stat3": "Marketing videos produced",
-      "stat4": "Videos in the full library",
-      "ticker": [
-        "Brand Identity",
-        "Social Media",
-        "Motion Graphics",
-        "AI Video",
-        "Montage",
-        "Art Direction",
-        "Print Design"
-      ],
-      "workH": "Selected <span class=\"out\">Work</span>",
-      "workSub": "Real projects from my portfolio, grouped by type — images, videos, motion graphics and AI. Drag or swipe sideways through each collection, and tap any piece to view or play it.",
-      "bannerKick": "Featured campaigns",
-      "bannerH": "The <span class=\"out\">Images</span><span class=\"acc\">.</span>",
-      "bannerSub": "Fourteen social-media campaign series — seasonal, promotional and always-on design for brands in Saudi Arabia and Egypt.",
-      "dragHint": "Drag / swipe",
-      "swipeEnd": "Keep scrolling",
-      "prev": "Previous",
-      "next": "Next",
-      "featured": "Featured",
-      "moreDrive": "Full portfolio on Google Drive ↗",
-      "morePdf": "Portfolio PDF ↗",
-      "moreBehance": "Behance projects ↗",
-      "cats": {
-        "all": "All",
-        "images": "Images",
-        "videos": "Videos",
-        "motion": "Motion",
-        "ai": "AI"
-      },
-      "tags": {
-        "images": "Image",
-        "videos": "Video",
-        "motion": "Motion",
-        "ai": "AI"
-      },
-      "play": "Play ",
-      "view": "View ",
-      "servH": "What I <span class=\"acc\">Do</span>",
-      "servSub": "One creative partner for the whole campaign — identity, content, motion and AI production under one roof.",
-      "services": [
-        [
-          "Brand Identity",
-          "Visual identities for brands and campaigns, kept consistent across every touchpoint — digital, print and exhibitions."
-        ],
-        [
-          "Social Media Design",
-          "Seasonal, promotional and always-on campaign creative for Instagram, Facebook and every digital platform — 250+ assets delivered."
-        ],
-        [
-          "Motion Graphics",
-          "Animated ads, infographic videos and vertical 9:16 content built to stop the scroll and carry the message in seconds."
-        ],
-        [
-          "AI-Powered Video",
-          "Complete AI videos from concept and script to generation, editing and voice-over — with Veo, Flow, Runway and Kling."
-        ],
-        [
-          "Video Editing & Montage",
-          "Doctor interviews, clinic tours, case stories and marketing films — shot, cut and finished for social platforms."
-        ],
-        [
-          "Print & Exhibitions",
-          "Catalogs, brochures and commercial print, plus large-format visuals for exhibitions and events."
-        ]
-      ],
-      "toolAdobe": "Adobe Creative Suite <i>— design &amp; motion</i>",
-      "toolAi": "AI Creative Tools <i>— production</i>",
-      "pillPrompt": "Prompt Engineering",
-      "expH": "Experi<span class=\"acc\">ence</span>",
-      "expSub": "From Cairo agencies to Riyadh brands — a track record of campaigns that ship on time and look sharp.",
-      "jobs": [
-        {
-          "badge": "Current",
-          "when": "Jan 2024 — Present<br />Riyadh",
-          "role": "Senior Graphic Designer",
-          "co": "Aaji Dental Clinics",
-          "points": [
-            "Designed and delivered <b>250+ creative assets</b> for social media platforms",
-            "Produced marketing videos and doctor interview content across branches",
-            "Built seasonal &amp; promotional campaigns and visual identities",
-            "Produced complete <b>AI-powered videos</b> — concept, script, design, editing, voice-over"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "Jan — Dec 2023<br />Riyadh",
-          "role": "Graphic Designer",
-          "co": "Al Munif Pipes",
-          "points": [
-            "Marketing campaigns and digital content for an industrial brand",
-            "Catalogs, brochures and commercial print materials",
-            "Visual materials for exhibitions and events"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "Apr — Sep 2022<br />Riyadh",
-          "role": "Graphic Designer",
-          "co": "Fullscreen",
-          "points": [
-            "Social media content, motion graphics and infographic videos",
-            "Visual assets for advertising and marketing campaigns"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "Jan 2019 — Jan 2022<br />Cairo, Egypt",
-          "role": "Graphic Designer",
-          "co": "Tech Raito",
-          "points": [
-            "Advertising and marketing materials for digital platforms",
-            "Consistent visual identity across digital products, with dev &amp; marketing teams"
-          ]
-        }
-      ],
-      "cred1": "🎓 Bachelor of Commerce — Al-Azhar University (2014–2018)",
-      "cred2": "🏅 Adobe Photoshop · Illustrator · InDesign — Russian Computer Center (2021)",
-      "cred3": "🌍 Arabic (native) · English (professional)",
-      "contactH": "Let's create<br /><span class=\"out\">something</span> great.",
-      "contactP": "Available for brand identity, social media campaigns, motion graphics and AI video production — in Riyadh and remotely across the Gulf.",
-      "contactWhats": "💬 WhatsApp",
-      "foot": "© <span id=\"year\"></span> Anwer Elsayed — Senior Graphic Designer · Riyadh",
-      "openDrive": "Open in Drive ↗",
-      "fullPdf": "Full PDF ↗",
-      "close": "✕ Close"
-    },
-    "ar": {
-      "title": "أنور السيد — بورتفوليو",
-      "logo": "أَنْوَر السَّيِّد<sup>©</sup>",
-      "navWork": "أعمالي",
-      "navServices": "خدماتي",
-      "navExp": "خبرتي",
-      "navHire": "وظّفني",
-      "navContact": "تواصل",
-      "kicker": "متاح لمشاريع جديدة — الرياض، السعودية",
-      "h1": "أَنْــوَر<br /><span class=\"line2\">السَّــيِّد</span><span class=\"acc\">.</span>",
-      "roles": "مُصمِّم جرافيك أوَّل <i>/</i> مُصمِّم إبداعي بالذكاء الاصطناعي <i>/</i> موشن جرافيك <i>/</i> هويّة بصريّة",
-      "heroSub": "أكثر من 6 سنوات أحوّل الأفكار إلى حملات بصرية متكاملة — من الفكرة وكتابة السيناريو الإبداعي إلى التصميم والموشن وفيديو الذكاء الاصطناعي والإنتاج النهائي لبراندات في السعودية ومصر.",
-      "ctaWork": "▶&nbsp; شوف شغلي",
-      "ctaWhats": "كلّمني واتساب",
-      "stat1": "سنوات خبرة",
-      "stat2": "تصميم إبداعي منجز",
-      "stat3": "فيديو تسويقي منتج",
-      "stat4": "فيديو في المكتبة الكاملة",
-      "ticker": [
-        "هويّــة بصريّــة",
-        "سوشيال ميديــا",
-        "موشــن جرافيــك",
-        "فيديــو ذكاء اصطناعي",
-        "مونتــاج",
-        "إخراج فنّــي",
-        "تصميــم مطبوعات"
-      ],
-      "workH": "أَعْمَــال <span class=\"out\">مُخْتَــارَة</span>",
-      "workSub": "مشاريع حقيقية من البورتفوليو بتاعي، متقسمة حسب النوع — صور وفيديوهات وموشن وذكاء اصطناعي. اسحب أو مرّر بالجنب في كل مجموعة، ودوس على أي عمل عشان تشوفه أو تشغّله.",
-      "bannerKick": "حملات مختارة",
-      "bannerH": "الصُّــ<span class=\"out\">وَر</span><span class=\"acc\">.</span>",
-      "bannerSub": "سلسلة حملات سوشيال ميديا — تصاميم موسمية وترويجية ومستمرة لبراندات في السعودية ومصر.",
-      "dragHint": "اسحب / مرّر",
-      "swipeEnd": "كمّل تمرير",
-      "prev": "السابق",
-      "next": "التالي",
-      "featured": "المميّز",
-      "moreDrive": "البورتفوليو الكامل على Google Drive ↗",
-      "morePdf": "ملف البورتفوليو PDF ↗",
-      "moreBehance": "مشاريعي على Behance ↗",
-      "cats": {
-        "all": "الكل",
-        "images": "الصور",
-        "videos": "الفيديوهات",
-        "motion": "موشن",
-        "ai": "ذكاء اصطناعي"
-      },
-      "tags": {
-        "images": "صورة",
-        "videos": "فيديو",
-        "motion": "موشن",
-        "ai": "AI"
-      },
-      "play": "شغّل ",
-      "view": "شوف ",
-      "servH": "إيــه اللي <span class=\"acc\">بَعْمَــله</span>",
-      "servSub": "شريك إبداعي واحد للحملة كلها — هوية ومحتوى وموشن وإنتاج بالذكاء الاصطناعي تحت سقف واحد.",
-      "services": [
-        [
-          "هويّــة بصريّــة",
-          "هويات بصرية للبراندات والحملات، ثابتة ومتسقة في كل نقطة تواصل — ديجيتال ومطبوعات ومعارض."
-        ],
-        [
-          "تصميــم سوشيال ميديــا",
-          "محتوى حملات موسمية وترويجية ومستمرة لإنستجرام وفيسبوك وكل المنصات الرقمية — أكثر من 250 تصميم منجز."
-        ],
-        [
-          "موشــن جرافيــك",
-          "إعلانات متحركة وفيديوهات إنفوجرافيك ومحتوى عمودي 9:16 مصمم يوقف السكرول ويوصل الرسالة في ثواني."
-        ],
-        [
-          "فيديــو بالذكاء الاصطناعي",
-          "فيديوهات AI متكاملة من الفكرة والسيناريو إلى التوليد والمونتاج والتعليق الصوتي — بأدوات Veo وFlow وRunway وKling."
-        ],
-        [
-          "مونتــاج فيديــو",
-          "مقابلات أطباء وجولات عيادات وقصص حالات وأفلام تسويقية — تصوير ومونتاج وتشطيب جاهز لمنصات السوشيال."
-        ],
-        [
-          "مطبوعــات ومعــارض",
-          "كتالوجات وبروشورات ومطبوعات تجارية، بالإضافة لتصاميم كبيرة الحجم للمعارض والفعاليات."
-        ]
-      ],
-      "toolAdobe": "أدوات Adobe <i>— تصميم وموشن</i>",
-      "toolAi": "أدوات الذكاء الاصطناعي <i>— إنتاج</i>",
-      "pillPrompt": "هندسة البرومبت",
-      "expH": "خَبْــر<span class=\"acc\">تِي</span>",
-      "expSub": "من وكالات القاهرة إلى براندات الرياض — سجل حملات بتتسلم في معادها وشكلها يليق.",
-      "jobs": [
-        {
-          "badge": "حالياً",
-          "when": "يناير 2024 — حتى الآن<br />الرياض",
-          "role": "مصمم جرافيك أول",
-          "co": "عيادات عاجي لطب الأسنان",
-          "points": [
-            "صممت وسلّمت <b>أكثر من 250 تصميماً إبداعياً</b> لمنصات السوشيال ميديا",
-            "أنتجت فيديوهات تسويقية ومحتوى مقابلات أطباء في كل الفروع",
-            "بنيت حملات موسمية وترويجية وهويات بصرية",
-            "أنتجت <b>فيديوهات متكاملة بالذكاء الاصطناعي</b> — فكرة وسيناريو وتصميم ومونتاج وتعليق صوتي"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "يناير — ديسمبر 2023<br />الرياض",
-          "role": "مصمم جرافيك",
-          "co": "المنيف للأنابيب",
-          "points": [
-            "حملات تسويقية ومحتوى رقمي لبراند صناعي",
-            "كتالوجات وبروشورات ومطبوعات تجارية",
-            "مواد بصرية للمعارض والفعاليات"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "أبريل — سبتمبر 2022<br />الرياض",
-          "role": "مصمم جرافيك",
-          "co": "Fullscreen",
-          "points": [
-            "محتوى سوشيال ميديا وموشن جرافيك وفيديوهات إنفوجرافيك",
-            "أصول بصرية لحملات إعلانية وتسويقية"
-          ]
-        },
-        {
-          "badge": "",
-          "when": "يناير 2019 — يناير 2022<br />القاهرة، مصر",
-          "role": "مصمم جرافيك",
-          "co": "Tech Raito",
-          "points": [
-            "مواد إعلانية وتسويقية للمنصات الرقمية",
-            "هوية بصرية متسقة عبر المنتجات الرقمية بالتعاون مع فرق التطوير والتسويق"
-          ]
-        }
-      ],
-      "cred1": "🎓 بكالوريوس تجارة — جامعة الأزهر (2014–2018)",
-      "cred2": "🏅 Adobe Photoshop · Illustrator · InDesign — المركز الروسي للكمبيوتر (2021)",
-      "cred3": "🌍 العربية (لغة أم) · الإنجليزية (مهنية)",
-      "contactH": "يَــلّا نَعْمِــل<br /><span class=\"out\">حَــاجَة</span> عَظِيمَــة.",
-      "contactP": "متاح لهوية بصرية وحملات سوشيال ميديا وموشن جرافيك وإنتاج فيديو بالذكاء الاصطناعي — في الرياض وعن بُعد في كل الخليج.",
-      "contactWhats": "💬 واتساب",
-      "foot": "© <span id=\"year\"></span> أنور السيد — مصمم جرافيك أول · الرياض",
-      "openDrive": "افتح في Drive ↗",
-      "fullPdf": "الملف الكامل PDF ↗",
-      "close": "✕ إغلاق"
-    }
+ "version": 1,
+ "work": [
+  {
+   "id": "pink-october",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/pink-october-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/pink-october-02.jpg",
+    "assets/uploads/campaigns/pink-october-03.jpg",
+    "assets/uploads/campaigns/pink-october-04.jpg",
+    "assets/uploads/campaigns/pink-october-05.jpg",
+    "assets/uploads/campaigns/pink-october-06.jpg",
+    "assets/uploads/campaigns/pink-october-07.jpg",
+    "assets/uploads/campaigns/pink-october-08.jpg",
+    "assets/uploads/campaigns/pink-october-09.jpg"
+   ],
+   "customImage": true,
+   "ar": "أكتوبر الوردي",
+   "en": "Pink October",
+   "featured": true,
+   "featuredOrder": 2,
+   "visible": true
   },
-  "contact": {
-    "whatsapp": "966591491591",
-    "email": "aanwer1995@gmail.com",
-    "behance": "https://www.behance.net/anwerelsayed",
-    "drive": "https://drive.google.com/drive/folders/1jHd0uCd8JMMsXebaVHeE-iwO_o4yB3re",
-    "pdf": "https://drive.google.com/file/d/1C5wXbTn6R5-BGS-D0Apb1MtzUtNwjKZg/view"
+  {
+   "id": "white-friday",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/white-friday-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/white-friday-02.jpg",
+    "assets/uploads/campaigns/white-friday-03.jpg",
+    "assets/uploads/campaigns/white-friday-04.jpg",
+    "assets/uploads/campaigns/white-friday-05.jpg",
+    "assets/uploads/campaigns/white-friday-06.jpg",
+    "assets/uploads/campaigns/white-friday-07.jpg",
+    "assets/uploads/campaigns/white-friday-08.jpg"
+   ],
+   "customImage": true,
+   "ar": "الجمعة البيضاء",
+   "en": "White Friday",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
   },
-  "theme": {
-    "bg": "#262626",
-    "surface": "#303030",
-    "surface2": "#3a3a3a",
-    "accent": "#c9a45c",
-    "accent2": "#ecd28f",
-    "text": "#f6f3ec",
-    "muted": "#bcb6aa",
-    "border": "#f4f1ea"
+  {
+   "id": "twenty-years",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/twenty-years-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/twenty-years-02.jpg",
+    "assets/uploads/campaigns/twenty-years-03.jpg",
+    "assets/uploads/campaigns/twenty-years-04.jpg",
+    "assets/uploads/campaigns/twenty-years-05.jpg",
+    "assets/uploads/campaigns/twenty-years-06.jpg",
+    "assets/uploads/campaigns/twenty-years-07.jpg",
+    "assets/uploads/campaigns/twenty-years-08.jpg",
+    "assets/uploads/campaigns/twenty-years-09.jpg"
+   ],
+   "customImage": true,
+   "ar": "العشرين عام",
+   "en": "20 Years",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
   },
-  "adminAuth": {
-    "user": "anwer",
-    "salt": "d8d707cf8f237d4471c1377a5ce811df",
-    "hash": "5c011ac382f3bc3a2526fc4050ebb0479571033ced28dfcff2e72813d2afb3bb",
-    "iterations": 310000,
-    "sessionHash": "c5825f2f3c3e61f2cffaae90ccb485c645f608e734d4712fc6bb33c36e097c7e"
+  {
+   "id": "national-day",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/national-day-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/national-day-02.jpg",
+    "assets/uploads/campaigns/national-day-03.jpg",
+    "assets/uploads/campaigns/national-day-04.jpg",
+    "assets/uploads/campaigns/national-day-05.jpg",
+    "assets/uploads/campaigns/national-day-06.jpg",
+    "assets/uploads/campaigns/national-day-07.jpg",
+    "assets/uploads/campaigns/national-day-08.jpg",
+    "assets/uploads/campaigns/national-day-09.jpg",
+    "assets/uploads/campaigns/national-day-10.jpg",
+    "assets/uploads/campaigns/national-day-11.jpg",
+    "assets/uploads/campaigns/national-day-12.jpg",
+    "assets/uploads/campaigns/national-day-13.jpg"
+   ],
+   "customImage": true,
+   "ar": "اليوم الوطني",
+   "en": "National Day",
+   "featured": true,
+   "featuredOrder": 0,
+   "visible": true
+  },
+  {
+   "id": "summer",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/summer-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/summer-02.jpg",
+    "assets/uploads/campaigns/summer-03.jpg",
+    "assets/uploads/campaigns/summer-04.jpg",
+    "assets/uploads/campaigns/summer-05.jpg"
+   ],
+   "customImage": true,
+   "ar": "حملة الصيف",
+   "en": "Summer Campaign",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ramadan-eid",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/ramadan-eid-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/ramadan-eid-02.jpg",
+    "assets/uploads/campaigns/ramadan-eid-03.jpg",
+    "assets/uploads/campaigns/ramadan-eid-04.jpg",
+    "assets/uploads/campaigns/ramadan-eid-05.jpg",
+    "assets/uploads/campaigns/ramadan-eid-06.jpg",
+    "assets/uploads/campaigns/ramadan-eid-07.jpg",
+    "assets/uploads/campaigns/ramadan-eid-08.jpg",
+    "assets/uploads/campaigns/ramadan-eid-09.jpg",
+    "assets/uploads/campaigns/ramadan-eid-10.jpg",
+    "assets/uploads/campaigns/ramadan-eid-11.jpg"
+   ],
+   "customImage": true,
+   "ar": "رمضان والعيد",
+   "en": "Ramadan & Eid",
+   "featured": true,
+   "featuredOrder": 1,
+   "visible": true
+  },
+  {
+   "id": "social-media",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/social-media-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/social-media-02.jpg",
+    "assets/uploads/campaigns/social-media-03.jpg",
+    "assets/uploads/campaigns/social-media-04.jpg",
+    "assets/uploads/campaigns/social-media-05.jpg",
+    "assets/uploads/campaigns/social-media-06.jpg",
+    "assets/uploads/campaigns/social-media-07.jpg",
+    "assets/uploads/campaigns/social-media-08.jpg",
+    "assets/uploads/campaigns/social-media-09.jpg",
+    "assets/uploads/campaigns/social-media-10.jpg",
+    "assets/uploads/campaigns/social-media-11.jpg",
+    "assets/uploads/campaigns/social-media-12.jpg",
+    "assets/uploads/campaigns/social-media-13.jpg",
+    "assets/uploads/campaigns/social-media-14.jpg",
+    "assets/uploads/campaigns/social-media-15.jpg",
+    "assets/uploads/campaigns/social-media-16.jpg"
+   ],
+   "customImage": true,
+   "ar": "سوشيال ميديا",
+   "en": "Social Media",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "founding-day",
+   "cat": "images",
+   "type": "image",
+   "img": "assets/uploads/campaigns/founding-day-01.jpg",
+   "gallery": [
+    "assets/uploads/campaigns/founding-day-02.jpg",
+    "assets/uploads/campaigns/founding-day-03.jpg"
+   ],
+   "customImage": true,
+   "ar": "يوم التأسيس",
+   "en": "Founding Day",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-1",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-1.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1ixplRcFx3Ewyilu2Rzvb-zsxFRiIXMxb/view",
+   "en": "Riyadh Character",
+   "ar": "شخصية الرياض",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-2",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-2.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1-NkMfthplf1wqQrf6vHkcD1fh2DdmmPF/view",
+   "en": "Aaji Character — Arar",
+   "ar": "شخصية عاجي — عرعر",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-3",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-3.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1km_KYO-KDYJjnux1FV1-iJluivOj-He1/view",
+   "en": "Summer Offers",
+   "ar": "عروض الصيف",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-4",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-4.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1MrZmqoMi2Qe1JbpzuVOwkBb3caiyi5qJ/view",
+   "en": "Heritage Scene",
+   "ar": "مشهد تراثي",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-5",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-5.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1WResv8Tm4Q4JEZ5tSlK0kBU7bJ_w120S/view",
+   "en": "Offers Billboard",
+   "ar": "العروض ما خلصت",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-6",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-6.jpg",
+   "videoUrl": "https://drive.google.com/file/d/14fGaMFrzeesRfR4jAtN8pSEJiN6leayn/view",
+   "en": "Orthodontics Film",
+   "ar": "تقويم الأسنان",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-7",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-7.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1cOEHJTSPyU64ivZmXt0Y2M697MttTZZq/view",
+   "en": "Abha Film",
+   "ar": "فيديو أبها",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "ai-8",
+   "cat": "ai",
+   "type": "video",
+   "img": "assets/thumbs/ai-8.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1aannRJHC5Cc3WzI6KlIENgeODpojL8rU/view",
+   "en": "Dental Implants Film",
+   "ar": "زراعة الأسنان",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-1",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-1.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1TK0PVvRIEZerL9Lph1mSX_22tQBSGrGO/view",
+   "en": "Summer Offers",
+   "ar": "عروض الصيف",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-2",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-2.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1pYcZhB3Rj2_D7HW-604zy-WTlYJTqbO1/view",
+   "en": "National Day Film",
+   "ar": "فيديو اليوم الوطني",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-3",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-3.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1_IQRM4XT6cVXCdpeyQDSGyKp-MkXLA9M/view",
+   "en": "Prosthetics — Arar",
+   "ar": "تركيبات — عرعر",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-4",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-4.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1QbOL_quOiqomDNafpIj8DPodu-mHevte/view",
+   "en": "Eid & Mother's Day",
+   "ar": "العيد ويوم الأم",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-5",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-5.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1pPpkIV1LlkBAwd5Fejy2fA9X7Kekhuds/view",
+   "en": "Clinic Services",
+   "ar": "خدمات العيادة",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-6",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-6.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1gAfYBXFqe3VYptDWpbmEHUh4Y95CkGLm/view",
+   "en": "Animated Identity",
+   "ar": "هوية متحركة",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "motion-7",
+   "cat": "motion",
+   "type": "video",
+   "img": "assets/thumbs/motion-7.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1MGZ8Hnxxcdw6448HRo4JUgsi1vkYYLzA/view",
+   "en": "Smiles",
+   "ar": "ابتسامات",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-1",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-1.jpg",
+   "videoUrl": "https://drive.google.com/file/d/12uKZlvAtEgl1QVXuZRw7dFqXXbCX_Jij/view",
+   "en": "Tabuk Doctors",
+   "ar": "أطباء تبوك",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-2",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-2.jpg",
+   "videoUrl": "https://drive.google.com/file/d/12I0DFX1Msp-OuTryGB0lyxDMe8q27zoR/view",
+   "en": "Dr. Mostafa Mounir",
+   "ar": "الدكتور مصطفى منير",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-3",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-3.jpg",
+   "videoUrl": "https://drive.google.com/file/d/16qNAImVxRJFX3yXlRMStujPToVBS1soK/view",
+   "en": "Dr. Samar",
+   "ar": "الدكتورة سمر",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-4",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-4.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1zJp_cPbs00nMyeqVFAUext5hk8iyWOWw/view",
+   "en": "Dr. Ahmed Hammad",
+   "ar": "الدكتور أحمد حماد",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-5",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-5.jpg",
+   "videoUrl": "https://drive.google.com/file/d/12Lj4v18cL6lahkisUBCLNA6qfU3bnSca/view",
+   "en": "Dr. Diana",
+   "ar": "الدكتورة ديانا",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-6",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-6.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1BY1v2i9a-AQwCEopiSle1oR7bD1_53J0/view",
+   "en": "Behind the Scenes",
+   "ar": "كواليس التصوير",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-7",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-7.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1gjsuhWxErFsAb9znjUllWMGTm6i5arlP/view",
+   "en": "Dr. Raquel Mendoza",
+   "ar": "د. راكيل مندوزا",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
+  },
+  {
+   "id": "montage-8",
+   "cat": "videos",
+   "type": "video",
+   "img": "assets/thumbs/montage-8.jpg",
+   "videoUrl": "https://drive.google.com/file/d/1xfDSCUi_IfrXBOiteW_SaBDmhYNHmL3B/view",
+   "en": "Dr. Maha Elshater",
+   "ar": "دكتورة مها الشاطر",
+   "featured": false,
+   "featuredOrder": 99,
+   "visible": true
   }
+ ],
+ "texts": {
+  "en": {
+   "title": "Anwer Elsayed — Portfolio",
+   "logo": "ANWER ELSAYED<sup>©</sup>",
+   "navWork": "Work",
+   "navServices": "Services",
+   "navExp": "Experience",
+   "navHire": "Hire me",
+   "navContact": "Contact",
+   "kicker": "Available for new projects — Riyadh, Saudi Arabia",
+   "h1": "ANWER<br /><span class=\"line2\">ELSAYED</span><span class=\"acc\">.</span>",
+   "roles": "Senior Graphic Designer <i>/</i> AI Creative Designer <i>/</i> Motion Graphics <i>/</i> Brand Identity",
+   "heroSub": "6+ years turning ideas into complete visual campaigns — from concept and creative scripting to design, motion, AI-powered video and final production for brands across Saudi Arabia and Egypt.",
+   "ctaWork": "▶&nbsp; View my work",
+   "ctaWhats": "WhatsApp me",
+   "stat1": "Years of experience",
+   "stat2": "Creative assets designed",
+   "stat3": "Marketing videos produced",
+   "stat4": "Videos in the full library",
+   "ticker": [
+    "Brand Identity",
+    "Social Media",
+    "Motion Graphics",
+    "AI Video",
+    "Montage",
+    "Art Direction",
+    "Print Design"
+   ],
+   "workH": "Selected <span class=\"out\">Work</span>",
+   "workSub": "Real projects from my portfolio, grouped by type — images, videos, motion graphics and AI. Drag or swipe sideways through each collection, and tap any piece to view or play it.",
+   "bannerKick": "Featured campaigns",
+   "bannerH": "The <span class=\"out\">Images</span><span class=\"acc\">.</span>",
+   "bannerSub": "Fourteen social-media campaign series — seasonal, promotional and always-on design for brands in Saudi Arabia and Egypt.",
+   "dragHint": "Drag / swipe",
+   "swipeEnd": "Keep scrolling",
+   "prev": "Previous",
+   "next": "Next",
+   "featured": "Featured",
+   "moreDrive": "Full portfolio on Google Drive ↗",
+   "morePdf": "Portfolio PDF ↗",
+   "moreBehance": "Behance projects ↗",
+   "cats": {
+    "all": "All",
+    "images": "Images",
+    "videos": "Videos",
+    "motion": "Motion",
+    "ai": "AI"
+   },
+   "tags": {
+    "images": "Image",
+    "videos": "Video",
+    "motion": "Motion",
+    "ai": "AI"
+   },
+   "play": "Play ",
+   "view": "View ",
+   "servH": "What I <span class=\"acc\">Do</span>",
+   "servSub": "One creative partner for the whole campaign — identity, content, motion and AI production under one roof.",
+   "services": [
+    [
+     "Brand Identity",
+     "Visual identities for brands and campaigns, kept consistent across every touchpoint — digital, print and exhibitions."
+    ],
+    [
+     "Social Media Design",
+     "Seasonal, promotional and always-on campaign creative for Instagram, Facebook and every digital platform — 250+ assets delivered."
+    ],
+    [
+     "Motion Graphics",
+     "Animated ads, infographic videos and vertical 9:16 content built to stop the scroll and carry the message in seconds."
+    ],
+    [
+     "AI-Powered Video",
+     "Complete AI videos from concept and script to generation, editing and voice-over — with Veo, Flow, Runway and Kling."
+    ],
+    [
+     "Video Editing & Montage",
+     "Doctor interviews, clinic tours, case stories and marketing films — shot, cut and finished for social platforms."
+    ],
+    [
+     "Print & Exhibitions",
+     "Catalogs, brochures and commercial print, plus large-format visuals for exhibitions and events."
+    ]
+   ],
+   "toolAdobe": "Adobe Creative Suite <i>— design &amp; motion</i>",
+   "toolAi": "AI Creative Tools <i>— production</i>",
+   "pillPrompt": "Prompt Engineering",
+   "expH": "Experi<span class=\"acc\">ence</span>",
+   "expSub": "From Cairo agencies to Riyadh brands — a track record of campaigns that ship on time and look sharp.",
+   "jobs": [
+    {
+     "badge": "Current",
+     "when": "Jan 2024 — Present<br />Riyadh",
+     "role": "Senior Graphic Designer",
+     "co": "Aaji Dental Clinics",
+     "points": [
+      "Designed and delivered <b>250+ creative assets</b> for social media platforms",
+      "Produced marketing videos and doctor interview content across branches",
+      "Built seasonal &amp; promotional campaigns and visual identities",
+      "Produced complete <b>AI-powered videos</b> — concept, script, design, editing, voice-over"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "Jan — Dec 2023<br />Riyadh",
+     "role": "Graphic Designer",
+     "co": "Al Munif Pipes",
+     "points": [
+      "Marketing campaigns and digital content for an industrial brand",
+      "Catalogs, brochures and commercial print materials",
+      "Visual materials for exhibitions and events"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "Apr — Sep 2022<br />Riyadh",
+     "role": "Graphic Designer",
+     "co": "Fullscreen",
+     "points": [
+      "Social media content, motion graphics and infographic videos",
+      "Visual assets for advertising and marketing campaigns"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "Jan 2019 — Jan 2022<br />Cairo, Egypt",
+     "role": "Graphic Designer",
+     "co": "Tech Raito",
+     "points": [
+      "Advertising and marketing materials for digital platforms",
+      "Consistent visual identity across digital products, with dev &amp; marketing teams"
+     ]
+    }
+   ],
+   "cred1": "🎓 Bachelor of Commerce — Al-Azhar University (2014–2018)",
+   "cred2": "🏅 Adobe Photoshop · Illustrator · InDesign — Russian Computer Center (2021)",
+   "cred3": "🌍 Arabic (native) · English (professional)",
+   "contactH": "Let's create<br /><span class=\"out\">something</span> great.",
+   "contactP": "Available for brand identity, social media campaigns, motion graphics and AI video production — in Riyadh and remotely across the Gulf.",
+   "contactWhats": "💬 WhatsApp",
+   "foot": "© <span id=\"year\"></span> Anwer Elsayed — Senior Graphic Designer · Riyadh",
+   "openDrive": "Open in Drive ↗",
+   "fullPdf": "Full PDF ↗",
+   "close": "✕ Close"
+  },
+  "ar": {
+   "title": "أنور السيد — بورتفوليو",
+   "logo": "أَنْوَر السَّيِّد<sup>©</sup>",
+   "navWork": "أعمالي",
+   "navServices": "خدماتي",
+   "navExp": "خبرتي",
+   "navHire": "وظّفني",
+   "navContact": "تواصل",
+   "kicker": "متاح لمشاريع جديدة — الرياض، السعودية",
+   "h1": "أَنْــوَر<br /><span class=\"line2\">السَّــيِّد</span><span class=\"acc\">.</span>",
+   "roles": "مُصمِّم جرافيك أوَّل <i>/</i> مُصمِّم إبداعي بالذكاء الاصطناعي <i>/</i> موشن جرافيك <i>/</i> هويّة بصريّة",
+   "heroSub": "أكثر من 6 سنوات أحوّل الأفكار إلى حملات بصرية متكاملة — من الفكرة وكتابة السيناريو الإبداعي إلى التصميم والموشن وفيديو الذكاء الاصطناعي والإنتاج النهائي لبراندات في السعودية ومصر.",
+   "ctaWork": "▶&nbsp; شوف شغلي",
+   "ctaWhats": "كلّمني واتساب",
+   "stat1": "سنوات خبرة",
+   "stat2": "تصميم إبداعي منجز",
+   "stat3": "فيديو تسويقي منتج",
+   "stat4": "فيديو في المكتبة الكاملة",
+   "ticker": [
+    "هويّــة بصريّــة",
+    "سوشيال ميديــا",
+    "موشــن جرافيــك",
+    "فيديــو ذكاء اصطناعي",
+    "مونتــاج",
+    "إخراج فنّــي",
+    "تصميــم مطبوعات"
+   ],
+   "workH": "أَعْمَــال <span class=\"out\">مُخْتَــارَة</span>",
+   "workSub": "مشاريع حقيقية من البورتفوليو بتاعي، متقسمة حسب النوع — صور وفيديوهات وموشن وذكاء اصطناعي. اسحب أو مرّر بالجنب في كل مجموعة، ودوس على أي عمل عشان تشوفه أو تشغّله.",
+   "bannerKick": "حملات مختارة",
+   "bannerH": "الصُّــ<span class=\"out\">وَر</span><span class=\"acc\">.</span>",
+   "bannerSub": "سلسلة حملات سوشيال ميديا — تصاميم موسمية وترويجية ومستمرة لبراندات في السعودية ومصر.",
+   "dragHint": "اسحب / مرّر",
+   "swipeEnd": "كمّل تمرير",
+   "prev": "السابق",
+   "next": "التالي",
+   "featured": "المميّز",
+   "moreDrive": "البورتفوليو الكامل على Google Drive ↗",
+   "morePdf": "ملف البورتفوليو PDF ↗",
+   "moreBehance": "مشاريعي على Behance ↗",
+   "cats": {
+    "all": "الكل",
+    "images": "الصور",
+    "videos": "الفيديوهات",
+    "motion": "موشن",
+    "ai": "ذكاء اصطناعي"
+   },
+   "tags": {
+    "images": "صورة",
+    "videos": "فيديو",
+    "motion": "موشن",
+    "ai": "AI"
+   },
+   "play": "شغّل ",
+   "view": "شوف ",
+   "servH": "إيــه اللي <span class=\"acc\">بَعْمَــله</span>",
+   "servSub": "شريك إبداعي واحد للحملة كلها — هوية ومحتوى وموشن وإنتاج بالذكاء الاصطناعي تحت سقف واحد.",
+   "services": [
+    [
+     "هويّــة بصريّــة",
+     "هويات بصرية للبراندات والحملات، ثابتة ومتسقة في كل نقطة تواصل — ديجيتال ومطبوعات ومعارض."
+    ],
+    [
+     "تصميــم سوشيال ميديــا",
+     "محتوى حملات موسمية وترويجية ومستمرة لإنستجرام وفيسبوك وكل المنصات الرقمية — أكثر من 250 تصميم منجز."
+    ],
+    [
+     "موشــن جرافيــك",
+     "إعلانات متحركة وفيديوهات إنفوجرافيك ومحتوى عمودي 9:16 مصمم يوقف السكرول ويوصل الرسالة في ثواني."
+    ],
+    [
+     "فيديــو بالذكاء الاصطناعي",
+     "فيديوهات AI متكاملة من الفكرة والسيناريو إلى التوليد والمونتاج والتعليق الصوتي — بأدوات Veo وFlow وRunway وKling."
+    ],
+    [
+     "مونتــاج فيديــو",
+     "مقابلات أطباء وجولات عيادات وقصص حالات وأفلام تسويقية — تصوير ومونتاج وتشطيب جاهز لمنصات السوشيال."
+    ],
+    [
+     "مطبوعــات ومعــارض",
+     "كتالوجات وبروشورات ومطبوعات تجارية، بالإضافة لتصاميم كبيرة الحجم للمعارض والفعاليات."
+    ]
+   ],
+   "toolAdobe": "أدوات Adobe <i>— تصميم وموشن</i>",
+   "toolAi": "أدوات الذكاء الاصطناعي <i>— إنتاج</i>",
+   "pillPrompt": "هندسة البرومبت",
+   "expH": "خَبْــر<span class=\"acc\">تِي</span>",
+   "expSub": "من وكالات القاهرة إلى براندات الرياض — سجل حملات بتتسلم في معادها وشكلها يليق.",
+   "jobs": [
+    {
+     "badge": "حالياً",
+     "when": "يناير 2024 — حتى الآن<br />الرياض",
+     "role": "مصمم جرافيك أول",
+     "co": "عيادات عاجي لطب الأسنان",
+     "points": [
+      "صممت وسلّمت <b>أكثر من 250 تصميماً إبداعياً</b> لمنصات السوشيال ميديا",
+      "أنتجت فيديوهات تسويقية ومحتوى مقابلات أطباء في كل الفروع",
+      "بنيت حملات موسمية وترويجية وهويات بصرية",
+      "أنتجت <b>فيديوهات متكاملة بالذكاء الاصطناعي</b> — فكرة وسيناريو وتصميم ومونتاج وتعليق صوتي"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "يناير — ديسمبر 2023<br />الرياض",
+     "role": "مصمم جرافيك",
+     "co": "المنيف للأنابيب",
+     "points": [
+      "حملات تسويقية ومحتوى رقمي لبراند صناعي",
+      "كتالوجات وبروشورات ومطبوعات تجارية",
+      "مواد بصرية للمعارض والفعاليات"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "أبريل — سبتمبر 2022<br />الرياض",
+     "role": "مصمم جرافيك",
+     "co": "Fullscreen",
+     "points": [
+      "محتوى سوشيال ميديا وموشن جرافيك وفيديوهات إنفوجرافيك",
+      "أصول بصرية لحملات إعلانية وتسويقية"
+     ]
+    },
+    {
+     "badge": "",
+     "when": "يناير 2019 — يناير 2022<br />القاهرة، مصر",
+     "role": "مصمم جرافيك",
+     "co": "Tech Raito",
+     "points": [
+      "مواد إعلانية وتسويقية للمنصات الرقمية",
+      "هوية بصرية متسقة عبر المنتجات الرقمية بالتعاون مع فرق التطوير والتسويق"
+     ]
+    }
+   ],
+   "cred1": "🎓 بكالوريوس تجارة — جامعة الأزهر (2014–2018)",
+   "cred2": "🏅 Adobe Photoshop · Illustrator · InDesign — المركز الروسي للكمبيوتر (2021)",
+   "cred3": "🌍 العربية (لغة أم) · الإنجليزية (مهنية)",
+   "contactH": "يَــلّا نَعْمِــل<br /><span class=\"out\">حَــاجَة</span> عَظِيمَــة.",
+   "contactP": "متاح لهوية بصرية وحملات سوشيال ميديا وموشن جرافيك وإنتاج فيديو بالذكاء الاصطناعي — في الرياض وعن بُعد في كل الخليج.",
+   "contactWhats": "💬 واتساب",
+   "foot": "© <span id=\"year\"></span> أنور السيد — مصمم جرافيك أول · الرياض",
+   "openDrive": "افتح في Drive ↗",
+   "fullPdf": "الملف الكامل PDF ↗",
+   "close": "✕ إغلاق"
+  }
+ },
+ "contact": {
+  "whatsapp": "966591491591",
+  "email": "aanwer1995@gmail.com",
+  "behance": "https://www.behance.net/anwerelsayed",
+  "drive": "https://drive.google.com/drive/folders/1jHd0uCd8JMMsXebaVHeE-iwO_o4yB3re",
+  "pdf": "https://drive.google.com/file/d/1C5wXbTn6R5-BGS-D0Apb1MtzUtNwjKZg/view"
+ },
+ "theme": {
+  "bg": "#262626",
+  "surface": "#303030",
+  "surface2": "#3a3a3a",
+  "accent": "#c9a45c",
+  "accent2": "#ecd28f",
+  "text": "#f6f3ec",
+  "muted": "#bcb6aa",
+  "border": "#f4f1ea"
+ },
+ "adminAuth": {
+  "user": "anwer",
+  "salt": "d8d707cf8f237d4471c1377a5ce811df",
+  "hash": "5c011ac382f3bc3a2526fc4050ebb0479571033ced28dfcff2e72813d2afb3bb",
+  "iterations": 310000,
+  "sessionHash": "c5825f2f3c3e61f2cffaae90ccb485c645f608e734d4712fc6bb33c36e097c7e"
+ }
 }

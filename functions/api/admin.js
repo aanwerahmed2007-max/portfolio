@@ -14,6 +14,9 @@
 //   action "fetch":   -> { ok, content, sha }  (latest content.json from GitHub)
 //   action "publish": { content, changeAuth?, deletedIds? } -> commits content.json
 //   action "upload":  { path, base64, message } -> commits one image file
+//   action "stats":   -> last-30-days analytics aggregates from the
+//                        ANALYTICS_KV binding (see functions/api/track.js);
+//                        { ok, configured:false } when KV is not bound yet
 // Errors are Arabic JSON: { error, code? }.
 //
 // Credential check matches the client exactly: content.json adminAuth
@@ -215,6 +218,92 @@ async function upload(env, body) {
   return fail(409, "الملف اتغير أثناء الرفع. اختار الصورة تاني.");
 }
 
+
+// ---- Analytics stats (read side of functions/api/track.js) -------------
+// Daily aggregates live in KV under "day:YYYY-MM-DD" (Asia/Riyadh dates).
+// Returns per-day rows plus today / 7-day / 30-day periods, section views,
+// top opened works, language/device split and top referrer hosts.
+function riyadhTodayParts() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const get = (t) => parseInt(parts.find((x) => x.type === t).value, 10);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+function dateKeyOffset(base, offsetDays) {
+  const t = new Date(Date.UTC(base.y, base.m - 1, base.d - offsetDays));
+  return t.toISOString().slice(0, 10);
+}
+async function stats(env) {
+  if (!env.ANALYTICS_KV)
+    return json({ ok: true, configured: false, code: "kv_not_configured" });
+  const base = riyadhTodayParts();
+  const keys = [];
+  for (let i = 29; i >= 0; i--) keys.push(dateKeyOffset(base, i)); // oldest -> today
+  const raws = await Promise.all(keys.map((k) =>
+    env.ANALYTICS_KV.get("day:" + k).catch(() => null)));
+  const days = keys.map((date, i) => {
+    let day = null;
+    try { day = raws[i] ? JSON.parse(raws[i]) : null; } catch (e) { day = null; }
+    if (!day || typeof day !== "object") day = {};
+    const sessions = (day.sessions && typeof day.sessions === "object") ? day.sessions : {};
+    let durTotal = 0, durCount = 0;
+    for (const sid of Object.keys(sessions)) {
+      const dur = parseInt(sessions[sid] && sessions[sid].dur, 10) || 0;
+      if (dur > 0) { durTotal += dur; durCount += 1; }
+    }
+    return {
+      date,
+      pageviews: parseInt(day.pageviews, 10) || 0,
+      unique: Object.keys(sessions).length,
+      sessionIds: Object.keys(sessions),
+      durTotal, durCount,
+      avgSeconds: durCount ? Math.round(durTotal / durCount) : 0,
+      sections: day.sections || {}, items: day.items || {},
+      langs: day.langs || {}, devices: day.devices || {},
+      referrers: day.referrers || {},
+    };
+  });
+  function period(n) {
+    const slice = days.slice(-n);
+    const ids = new Set();
+    let pageviews = 0, durTotal = 0, durCount = 0;
+    for (const d of slice) {
+      pageviews += d.pageviews; durTotal += d.durTotal; durCount += d.durCount;
+      for (const id of d.sessionIds) ids.add(id);
+    }
+    return {
+      pageviews, unique: ids.size,
+      avgSeconds: durCount ? Math.round(durTotal / durCount) : 0,
+      durationSessions: durCount,
+    };
+  }
+  const sections = {}, langs = {}, devices = {}, referrers = {}, itemMap = {};
+  for (const d of days) {
+    for (const [k, v] of Object.entries(d.sections)) sections[k] = (sections[k] || 0) + (parseInt(v, 10) || 0);
+    for (const [k, v] of Object.entries(d.langs)) langs[k] = (langs[k] || 0) + (parseInt(v, 10) || 0);
+    for (const [k, v] of Object.entries(d.devices)) devices[k] = (devices[k] || 0) + (parseInt(v, 10) || 0);
+    for (const [k, v] of Object.entries(d.referrers)) referrers[k] = (referrers[k] || 0) + (parseInt(v, 10) || 0);
+    for (const [id, v] of Object.entries(d.items)) {
+      if (!itemMap[id]) itemMap[id] = { id, cat: (v && v.cat) || "", count: 0 };
+      itemMap[id].count += (v && parseInt(v.count, 10)) || 0;
+      if (v && v.cat) itemMap[id].cat = v.cat;
+    }
+  }
+  const items = Object.values(itemMap).sort((a, b) => b.count - a.count).slice(0, 10);
+  const topReferrers = Object.entries(referrers)
+    .map(([host, count]) => ({ host, count }))
+    .sort((a, b) => b.count - a.count).slice(0, 8);
+  return json({
+    ok: true, configured: true,
+    periods: { today: period(1), last7: period(7), last30: period(30) },
+    days: days.map((d) => ({
+      date: d.date, pageviews: d.pageviews, unique: d.unique, avgSeconds: d.avgSeconds,
+    })),
+    sections, items, langs, devices, referrers: topReferrers,
+  });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   // Same-origin only: a browser Origin, when present, must be this site.
@@ -230,7 +319,7 @@ export async function onRequestPost(context) {
   let body;
   try { body = JSON.parse(text); } catch (e) { return fail(400, "بيانات الطلب مش مفهومة."); }
   const action = String(body.action || "");
-  if (!["ping", "fetch", "publish", "upload"].includes(action))
+  if (!["ping", "fetch", "publish", "upload", "stats"].includes(action))
     return fail(400, "إجراء مش معروف.");
 
   let remote;
@@ -249,6 +338,7 @@ export async function onRequestPost(context) {
     if (action === "ping") return json({ ok: true, configured: true, user: auth.user });
     if (action === "fetch") return json({ ok: true, content: remote.raw, sha: remote.sha });
     if (action === "publish") return await publish(env, body);
+    if (action === "stats") return await stats(env);
     return await upload(env, body);
   } catch (e) {
     return fail(502, "حصل خطأ أثناء الكلام مع GitHub. حاول تاني بعد شوية، تعديلاتك لسه موجودة في اللوحة.");

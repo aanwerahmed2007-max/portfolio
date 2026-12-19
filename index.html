@@ -397,6 +397,33 @@
   .login-card .sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
   .login-card .fine{color:var(--muted);font-size:.82rem;margin:18px 0 0;line-height:1.8}
   .login-card .a-btn{width:100%;justify-content:center;margin-top:6px}
+  /* ---- Analytics (تحليلات الموقع) inside Admin ---- */
+  .an-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:6px 0 8px}
+  .an-card{border:1px solid var(--line);background:var(--panel2);padding:16px 14px;border-radius:12px}
+  .an-card b{display:block;font-size:1.65rem;line-height:1.3;color:var(--acc);font-weight:900}
+  .an-card span{color:var(--muted);font-size:.88rem;font-weight:700}
+  .an-card small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+  .an-h{margin:24px 0 12px;font-size:1.05rem;font-weight:900}
+  .an-bar-row{display:grid;grid-template-columns:minmax(96px,150px) 1fr auto;gap:12px;align-items:center;margin-bottom:10px}
+  .an-bar-row .lb{font-weight:700;font-size:.92rem}
+  .an-track{height:14px;background:#262626;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .an-fill{height:100%;background:linear-gradient(90deg,#a8843f,var(--acc),#ecd28f);border-radius:999px;min-width:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  .an-num{font-weight:800;color:var(--muted);font-size:.88rem;white-space:nowrap}
+  .an-num b{color:var(--ink)}
+  .an-days{display:flex;align-items:flex-end;gap:6px;height:118px;border-bottom:1px solid var(--line);padding-top:10px}
+  .an-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .an-day i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,#ecd28f,var(--acc));border-radius:5px 5px 0 0;min-height:3px}
+  .an-day span{font-size:.68rem;color:var(--muted);font-weight:700}
+  .an-list{margin:0;padding:0;list-style:none}
+  .an-list li{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line)}
+  .an-list .rank{color:var(--acc);font-weight:900;flex:none}
+  .an-list .tt{flex:1;min-width:0}
+  .an-list .tt small{color:var(--muted)}
+  .an-list .ct{font-weight:900;color:var(--acc);white-space:nowrap}
+  .an-split{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  @media(max-width:640px){ .an-split{grid-template-columns:1fr} .an-bar-row{grid-template-columns:82px 1fr auto;gap:8px} }
+  .an-note{color:var(--muted);font-size:.88rem;margin:18px 0 0}
+  .an-empty{border:1px dashed var(--line);padding:24px 18px;text-align:center;color:var(--muted);border-radius:12px;font-weight:700}
   .yt-facade{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:#202020;cursor:pointer}
   .yt-facade img{width:100%;height:100%;object-fit:cover;display:block}
   .yt-facade .yt-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#0000 55%,#0009)}
@@ -656,7 +683,7 @@
   </div>
 </nav>
 
-<header class="hero" id="top">
+<header class="hero" id="top" data-track-section="hero">
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -705,7 +732,7 @@
     </div>
   </section>
 
-  <section id="services">
+  <section id="services" data-track-section="services">
     <div class="sec-head reveal"><span class="sec-no">02</span><h2 data-t="servH">What I <span class="acc">Do</span></h2></div>
     <p class="sec-sub reveal" data-t="servSub">One creative partner for the whole campaign — identity, content, motion and AI production under one roof.</p>
     <div class="rows reveal" id="serviceRows"></div>
@@ -729,7 +756,7 @@
     </div>
   </section>
 
-  <section id="experience">
+  <section id="experience" data-track-section="experience">
     <div class="sec-head reveal"><span class="sec-no">03</span><h2 data-t="expH">Experi<span class="acc">ence</span></h2></div>
     <p class="sec-sub reveal" data-t="expSub">From Cairo agencies to Riyadh brands — a track record of campaigns that ship on time and look sharp.</p>
     <div class="xp reveal" id="xpList"></div>
@@ -741,7 +768,7 @@
   </section>
 </main>
 
-<div class="contact" id="contact">
+<div class="contact" id="contact" data-track-section="contact">
   <div class="wrap reveal">
     <h2 data-t="contactH">Let's create<br /><span class="out">something</span> great.</h2>
     <p data-t="contactP">Available for brand identity, social media campaigns, motion graphics and AI video production — in Riyadh and remotely across the Gulf.</p>
@@ -1240,6 +1267,7 @@ function buildBanner(items){
   if (!featured.length) featured = items.slice(0, 3);
   var wrap = document.createElement("div");
   wrap.className = "banner";
+  wrap.setAttribute("data-track-section", "images");
   var shots = featured.map(function(w, i){
     return '<div class="shot' + (i === 0 ? " on" : "") + '"><img src="' + resolveImg(w) + '"' + imgFallbackAttr(w) + ' alt="" loading="eager" decoding="async" /></div>';
   }).join("");
@@ -1287,6 +1315,7 @@ function buildBanner(items){
 function buildRail(cat, items){
   var block = document.createElement("div");
   block.className = "rail-block";
+  block.setAttribute("data-track-section", cat);
   block.innerHTML =
     '<div class="rail-head"><h3>' + T[lang].cats[cat] + "<small>" + pad(items.length) + "</small></h3>" +
     '<span class="hint"><span class="arrows-ic">' + (lang === "ar" ? "←" : "→") + "</span>" + T[lang].dragHint + "</span>" +
@@ -1409,6 +1438,7 @@ function renderShowcase(){
     if (cat === "images") showcase.appendChild(buildBanner(items));
     showcase.appendChild(buildRail(cat, items));
   });
+  if (window.__anwerObserveSections) window.__anwerObserveSections();
 }
 
 function renderServices(){
@@ -1497,6 +1527,7 @@ var modal = document.getElementById("modal"),
     modalList = [], modalIdx = 0;
 
 function openModal(w, list, idx){
+  if (window.__anwerTrackItem) window.__anwerTrackItem(w);
   modalList = (list && w.type === "image") ? list : [];
   modalIdx = typeof idx === "number" ? idx : 0;
   modal.classList.toggle("has-nav", modalList.length > 1);
@@ -1553,6 +1584,107 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowRight") stepModal(lang === "ar" ? -1 : 1);
   if (e.key === "ArrowLeft") stepModal(lang === "ar" ? 1 : -1);
 });
+
+/* ---- Privacy-light first-party analytics ------------------------------
+   No cookies, no personal data: a random per-tab session id, language,
+   mobile/desktop, referrer host only, section views (once per section
+   per session), opened works, and cumulative visible seconds (30s
+   heartbeat + pagehide beacon). Sent to /api/track, aggregated in
+   Cloudflare KV, shown in Admin under «تحليلات الموقع». The owner's own
+   visits are excluded (admin session / panel open / owner browser flag
+   set at login), Do Not Track is respected, and every failure is silent
+   so tracking can never break the site. */
+(function(){
+  try {
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
+        navigator.msDoNotTrack === "1") return;
+    function ownerHere(){
+      try {
+        if (localStorage.getItem("anwer-owner") === "1") return true;
+        if (sessionStorage.getItem("anwer-admin-creds") ||
+            sessionStorage.getItem("anwer-admin-unlocked")) return true;
+      } catch (e) {}
+      var panel = document.getElementById("adminPanel");
+      return !!(panel && !panel.hidden);
+    }
+    if (ownerHere()) return;
+    var sid = "";
+    try { sid = sessionStorage.getItem("anwer-session") || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(sid)){
+      sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { sessionStorage.setItem("anwer-session", sid); } catch (e) {}
+    }
+    function send(payload){
+      if (ownerHere()) return;
+      payload.sessionId = sid;
+      var body = JSON.stringify(payload);
+      try {
+        if (navigator.sendBeacon &&
+            navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" })))
+          return;
+      } catch (e) {}
+      try {
+        fetch("/api/track", { method: "POST", keepalive: true,
+          headers: { "Content-Type": "application/json" }, body: body })
+          .catch(function(){});
+      } catch (e) {}
+    }
+    var refHost = "";
+    try {
+      if (document.referrer){
+        var rh = new URL(document.referrer).hostname;
+        if (rh && rh !== location.hostname) refHost = rh;
+      }
+    } catch (e) {}
+    var device = ((window.matchMedia && matchMedia("(pointer:coarse)").matches &&
+        Math.min(screen.width || 9999, window.innerWidth || 9999) < 900) ||
+        /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || ""))
+      ? "mobile" : "desktop";
+    send({ type: "pageview",
+      lang: document.documentElement.lang === "ar" ? "ar" : "en",
+      device: device, referrer: refHost });
+    var seen = {};
+    var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var sec = en.target.getAttribute("data-track-section");
+        if (sec && !seen[sec]){ seen[sec] = 1; send({ type: "section", section: sec }); }
+      });
+    }, { threshold: .18, rootMargin: "0px 0px -8% 0px" }) : null;
+    window.__anwerObserveSections = function(){
+      if (!io) return;
+      document.querySelectorAll("[data-track-section]").forEach(function(el){
+        var sec = el.getAttribute("data-track-section");
+        if (sec && !seen[sec]) io.observe(el);
+      });
+    };
+    window.__anwerObserveSections();
+    window.__anwerTrackItem = function(w){
+      if (w && w.id) send({ type: "item", id: String(w.id), cat: String(w.cat || "") });
+    };
+    var visibleMs = 0,
+        since = document.visibilityState === "visible" ? Date.now() : 0;
+    function sendDuration(){
+      var secs = Math.round((visibleMs + (since ? Date.now() - since : 0)) / 1000);
+      if (secs >= 1) send({ type: "duration", seconds: secs });
+    }
+    setInterval(function(){
+      if (document.visibilityState === "visible") sendDuration();
+    }, 30000);
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "hidden"){
+        if (since){ visibleMs += Date.now() - since; since = 0; }
+        sendDuration();
+      } else if (!since) since = Date.now();
+    });
+    window.addEventListener("pagehide", function(){
+      if (since){ visibleMs += Date.now() - since; since = 0; }
+      sendDuration();
+    });
+  } catch (e) { /* analytics must never break the site */ }
+})();
 
 /* ---- Admin panel: edits content.json, publishes via /api/admin ------ */
 var GH_REPO = "aanwerahmed2007-max/portfolio", GH_BRANCH = "main";
@@ -1902,6 +2034,7 @@ function openAdmin(){
   });
 }
 function enterAdmin(){
+  try { localStorage.setItem("anwer-owner", "1"); } catch (e) {}
   adminPanel.classList.remove("locked");
   /* Closing and reopening the panel must never wipe unpublished edits
      (that silently reverted a just-uploaded image to the old one). */
@@ -2048,6 +2181,10 @@ function renderAdmin(){
   try { savedToken = localStorage.getItem("anwer-gh-token") || ""; } catch (e) {}
   adminBody.innerHTML =
     '<p class="a-status" id="adminStatus" aria-live="polite"></p>' +
+    '<section class="admin-sec"><h3>📊 تحليلات الموقع</h3>' +
+    '<p class="sub">كام واحد دخل الموقع، قعد قد إيه، وإيه أكتر قسم بيشد الناس. البيانات بتتجمع من غير كوكيز ومن غير أي بيانات شخصية، ولا يتم تتبع زياراتك من لوحة التحكم.</p>' +
+    '<div id="analyticsBox"><p class="a-status">بنجيب أحدث أرقام…</p></div>' +
+    '<div class="a-row" style="margin-top:16px"><button class="a-btn small" id="analyticsRefresh" type="button">↻ تحديث الأرقام</button></div></section>' +
     '<section class="admin-sec"><h3>النشر — من غير توكن</h3>' +
     '<p class="sub">إنت داخل باسم المستخدم وكلمة السر بس. النشر ورفع الصور بيتموا عن طريق خادم الموقع على Cloudflare، والتوكن محفوظ هناك مرة واحدة ومش بيظهر هنا، وفي الوضع العادي مش محتاج أي توكن في متصفحك. لو كان فيه توكن قديم محفوظ من قبل، امسحه من وضع الاحتياطي تحت بعد ما تتأكد إن النشر من الخادم شغال. الموقع بيتحدّث تلقائياً بعد النشر خلال دقيقة تقريباً.</p>' +
     '<p class="a-status" id="serverStatus" aria-live="polite">بنتأكد من اتصال خادم النشر…</p>' +
@@ -2150,7 +2287,129 @@ function renderAdmin(){
       renderTextFields();
     });
   });
+  document.getElementById("analyticsRefresh").addEventListener("click", function(){ loadAnalytics(true); });
   renderWorkFilter(); renderWorkList(); renderTextFields(); renderContactFields();
+  loadAnalytics(false);
+}
+/* ---- Analytics dashboard (تحليلات الموقع) ------------------------------
+   Reads aggregates from POST /api/admin action "stats" (Cloudflare KV,
+   filled by /api/track). Renders visits, unique visitors, average time,
+   most-viewed sections, top opened works, language/device split and a
+   14-day visits chart. No cookies, no personal data, and the owner's
+   own visits are never tracked. */
+var analyticsCache = null;
+var AN_SECTION_LABELS = {
+  hero: "الرئيسية", images: "الصور", videos: "الفيديوهات", motion: "الموشن",
+  ai: "الذكاء الاصطناعي", services: "الخدمات", experience: "الخبرة", contact: "التواصل"
+};
+function anNum(n){ return (parseInt(n, 10) || 0).toLocaleString("en-US"); }
+function anDur(sec){
+  sec = parseInt(sec, 10) || 0;
+  if (!sec) return "—";
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), r = sec % 60;
+  return h ? h + ":" + pad(m) + ":" + pad(r) : m + ":" + pad(r);
+}
+function anBars(rows){
+  var total = rows.reduce(function(a, r){ return a + r.count; }, 0);
+  var max = rows.reduce(function(a, r){ return Math.max(a, r.count); }, 0) || 1;
+  if (!total) return '<p class="a-status">لسه مفيش بيانات في الجزء ده.</p>';
+  return rows.map(function(r){
+    var pct = Math.round(r.count / total * 100);
+    return '<div class="an-bar-row"><span class="lb">' + esc(r.label) + "</span>" +
+      '<span class="an-track"><span class="an-fill" style="display:block;width:' +
+      Math.max(2, Math.round(r.count / max * 100)) + '%"></span></span>' +
+      '<span class="an-num"><b>' + anNum(r.count) + "</b> · " + pct + "%</span></div>";
+  }).join("");
+}
+function analyticsSetupHtml(){
+  return '<div class="an-empty">التحليلات لسه مش مفعّلة على خادم الموقع.</div>' +
+    '<p class="sub" style="margin-top:16px">تفعيلها خطوة واحدة في Cloudflare، وبعدها البيانات هتبدأ تتجمع لوحدها من أول زيارة:</p>' +
+    "<ol>" +
+    '<li>افتح <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">dash.cloudflare.com</a> ← <b>Workers &amp; Pages</b> ← مشروع <b dir="ltr">anwer-portfolio</b> ← <b>Settings</b> ← <b>Bindings</b>.</li>' +
+    "<li>دوس <b>Add</b> واختر <b>KV namespace</b>.</li>" +
+    '<li>اسم المتغير بالظبط: <b dir="ltr">ANALYTICS_KV</b>، واعمل مساحة تخزين جديدة اسمها <b dir="ltr">anwer-analytics</b> واختارها.</li>' +
+    "<li>احفظ، وبعدين اعمل إعادة نشر: <b>Deployments</b> ← النقط <b>...</b> جنب آخر نشر ← <b>Retry deployment</b>.</li></ol>" +
+    '<p class="an-note">لازم كمان ملف <b dir="ltr">functions/api/track.js</b> يكون موجود في مستودع الموقع (بيترفع مع تحديثات الموقع). من غير الخطوة دي الموقع شغال عادي، بس مفيش أرقام بتتسجل.</p>';
+}
+function analyticsHtml(d){
+  if (!d || d.configured === false) return analyticsSetupHtml();
+  var per = d.periods || {}, today = per.today || {}, last7 = per.last7 || {}, last30 = per.last30 || {};
+  if (!(parseInt(last30.pageviews, 10) > 0))
+    return '<div class="an-empty">لسه مفيش بيانات، البيانات هتبدأ تتجمع من أول زيارة بعد التفعيل.</div>' +
+      '<p class="an-note">لا يتم تتبع زياراتك من لوحة التحكم، فالأرقام اللي هتظهر هنا هي زيارات الناس الحقيقية بس.</p>';
+  var sectionRows = Object.keys(AN_SECTION_LABELS).map(function(k){
+    return { key: k, label: AN_SECTION_LABELS[k], count: parseInt((d.sections || {})[k], 10) || 0 };
+  }).filter(function(r){ return r.count > 0; })
+    .sort(function(a, b){ return b.count - a.count; });
+  var topSection = sectionRows[0];
+  function card(value, label, small){
+    return '<div class="an-card"><b dir="ltr">' + value + "</b><span>" + label + "</span>" +
+      (small ? "<small>" + small + "</small>" : "") + "</div>";
+  }
+  var html = '<div class="an-cards">' +
+    card(anNum(today.pageviews), "زيارات اليوم", anNum(today.unique) + " زائر فريد") +
+    card(anNum(last7.pageviews), "زيارات آخر ٧ أيام", anNum(last7.unique) + " زائر فريد") +
+    card(anNum(last30.pageviews), "زيارات آخر ٣٠ يوم", "") +
+    card(anNum(last30.unique), "زوار فريدون (٣٠ يوم)", "") +
+    card(anDur(last30.avgSeconds), "متوسط الوقت في الموقع", "دقيقة : ثانية لكل زيارة") +
+    '<div class="an-card"><b style="font-size:1.25rem">' +
+      esc(topSection ? topSection.label : "—") + "</b><span>أكتر قسم عليه أكشن</span>" +
+      (topSection ? "<small>" + anNum(topSection.count) + " مشاهدة في ٣٠ يوم</small>" : "") + "</div>" +
+    "</div>";
+  html += '<h4 class="an-h">الأقسام الأكثر مشاهدة (آخر ٣٠ يوم)</h4>' + anBars(sectionRows);
+  var days = (d.days || []).slice(-14);
+  var maxDay = days.reduce(function(a, x){ return Math.max(a, parseInt(x.pageviews, 10) || 0); }, 0) || 1;
+  html += '<h4 class="an-h">الزيارات اليومية (آخر ١٤ يوم)</h4><div class="an-days" dir="ltr">' +
+    days.map(function(x){
+      var v = parseInt(x.pageviews, 10) || 0;
+      return '<div class="an-day" title="' + esc(x.date) + " — " + v + ' زيارة"><i style="height:' +
+        Math.max(3, Math.round(v / maxDay * 88)) + '%"></i><span>' +
+        esc(String(x.date || "").slice(8)) + "</span></div>";
+    }).join("") + "</div>";
+  var items = d.items || [];
+  html += '<h4 class="an-h">أكتر أعمال اتفتحت</h4>';
+  if (!items.length) html += '<p class="a-status">لسه محدش فتح عمل من الموقع.</p>';
+  else html += '<ul class="an-list">' + items.map(function(it, i){
+    var w = adminData && adminData.work
+      ? adminData.work.filter(function(x){ return x.id === it.id; })[0] : null;
+    var title = w ? (w.ar || w.en || it.id) : it.id;
+    return '<li><span class="rank">' + (i + 1) + '</span><span class="tt">' + esc(title) +
+      (it.cat ? " <small>· " + esc(catLabel(it.cat)) + "</small>" : "") +
+      '</span><span class="ct">' + anNum(it.count) + " مرة</span></li>";
+  }).join("") + "</ul>";
+  html += '<div class="an-split"><div><h4 class="an-h">لغة الزوار</h4>' + anBars([
+      { label: "عربي", count: parseInt((d.langs || {}).ar, 10) || 0 },
+      { label: "English", count: parseInt((d.langs || {}).en, 10) || 0 }
+    ]) + '</div><div><h4 class="an-h">جهاز الزوار</h4>' + anBars([
+      { label: "موبايل", count: parseInt((d.devices || {}).mobile, 10) || 0 },
+      { label: "كمبيوتر", count: parseInt((d.devices || {}).desktop, 10) || 0 }
+    ]) + "</div></div>";
+  var refs = d.referrers || [];
+  if (refs.length)
+    html += '<h4 class="an-h">الناس جاية منين؟</h4><ul class="an-list">' + refs.map(function(r){
+      return '<li><span class="tt" dir="ltr" style="text-align:end">' + esc(r.host) +
+        '</span><span class="ct">' + anNum(r.count) + " زيارة</span></li>";
+    }).join("") + "</ul>";
+  html += '<p class="an-note">الأرقام دي من آخر ٣٠ يوم، وبتتجمع من غير كوكيز ومن غير أي بيانات شخصية. لا يتم تتبع زياراتك من لوحة التحكم.</p>';
+  return html;
+}
+function loadAnalytics(force){
+  var box = document.getElementById("analyticsBox");
+  if (!box) return;
+  if (analyticsCache && !force) box.innerHTML = analyticsHtml(analyticsCache);
+  else if (force) box.innerHTML = '<p class="a-status">بنجيب أحدث أرقام…</p>';
+  adminApi("stats", {}).then(function(d){
+    analyticsCache = d;
+    var b = document.getElementById("analyticsBox");
+    if (b) b.innerHTML = analyticsHtml(d);
+  }).catch(function(e){
+    if (analyticsCache && !force) return; /* keep showing last good numbers */
+    var b = document.getElementById("analyticsBox");
+    if (!b) return;
+    b.innerHTML = (e && e.notConfigured)
+      ? analyticsSetupHtml()
+      : '<div class="an-empty">' + esc(ghErrorText(e)) + "</div>";
+  });
 }
 function fetchLatest(){
   if (adminDirty && !adminFetchArmed){

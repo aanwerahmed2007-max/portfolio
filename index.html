@@ -230,6 +230,10 @@
   .play i{width:58px;height:58px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-style:normal;font-size:1.1rem;padding-inline-start:4px;transition:transform .3s ease}
   .card:hover .play i{transform:scale(1.14)}
   .card .meta{display:flex;align-items:baseline;gap:10px;padding:15px 16px 17px}
+  .stack-badge{position:absolute;bottom:12px;inset-inline-end:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;
+    background:#141414cc;color:var(--acc2);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);
+    border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:900;backdrop-filter:blur(6px)}
+  .stack-badge svg{flex:none}
   .card .meta b{font-size:1.02rem;line-height:1.4;flex:1}
   .card .meta .go{color:var(--acc);font-weight:900;font-size:1.1rem}
   .more-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
@@ -300,6 +304,16 @@
   [dir="rtl"] .modal-nav span{transform:scaleX(-1)}
   .modal.has-nav .modal-nav{display:grid}
   .modal-count{color:var(--muted);font-weight:800;font-size:.92rem;white-space:nowrap}
+  .modal-frame img{touch-action:pan-y;user-select:none;-webkit-user-drag:none}
+  .modal-frame img.campaign-in{animation:campaignIn .38s cubic-bezier(.2,.7,.2,1)}
+  @keyframes campaignIn{from{opacity:.25;transform:scale(.985)}to{opacity:1;transform:none}}
+  .modal-thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .modal-thumbs::-webkit-scrollbar{display:none}
+  .modal-thumbs[hidden]{display:none}
+  .modal-thumbs button{flex:0 0 auto;width:54px;height:68px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--panel2);opacity:.55;transition:opacity .2s ease,border-color .2s ease,transform .2s ease}
+  .modal-thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+  .modal-thumbs button:hover{opacity:.9}
+  .modal-thumbs button[aria-current="true"]{opacity:1;border-color:var(--acc);transform:translateY(-2px)}
 
   /* Arabic (Thmanyah): solid-filled display type — no outline/stroke, no letter-spacing */
   [dir="rtl"] *{letter-spacing:0!important}
@@ -393,6 +407,23 @@
   .a-badge.dim{background:transparent;color:var(--muted);border:1px solid var(--line)}
   .a-editor{border:1.5px solid var(--acc);background:var(--panel2);padding:18px;margin:-2px 0 14px}
   .a-editor img.prev{width:110px;height:138px;object-fit:cover;border:1px solid var(--line);margin-bottom:12px;background:#262626}
+  .gal-box{border:1px solid var(--line);background:#26262666;padding:16px;margin:4px 0 16px;border-radius:12px}
+  .gal-box h4{margin:0 0 4px;font-size:1.05rem;font-weight:900}
+  .gal-box .sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-bottom:14px}
+  .gal-item{border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden}
+  .gal-item.is-cover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .gal-item.dragging{opacity:.45}
+  .gal-item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#262626}
+  .gal-item .gal-cap{font-size:.78rem;font-weight:800;color:var(--muted);padding:6px 8px 0}
+  .gal-item.is-cover .gal-cap{color:var(--acc)}
+  .gal-btns{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+  .gal-btns button{flex:1 1 auto;min-height:32px;padding:4px 6px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--ink);font-weight:700;font-size:.74rem}
+  .gal-btns button:hover{border-color:var(--acc);color:var(--acc)}
+  .gal-btns button.danger:hover{background:#5a2b23;border-color:#5a2b23;color:#ffd9d2}
+  .gal-url{display:flex;gap:8px;flex-wrap:wrap}
+  .gal-url input{flex:1 1 220px}
   .a-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .admin-panel.locked #adminPublish,.admin-panel.locked #adminDownload,.admin-panel.locked #adminLogout,.admin-panel.locked #adminDirty{display:none}
   .login-wrap{max-width:460px;margin:8vh auto 0}
@@ -885,6 +916,7 @@
   <button class="modal-nav next" id="modalNext" type="button" aria-label="Next"><span>→</span></button>
   <div class="modal-box" id="modalBox">
     <div class="modal-frame" id="modalFrame"></div>
+    <div class="modal-thumbs" id="modalThumbs" hidden></div>
     <div class="modal-bar">
       <b id="modalTitle"></b>
       <span class="modal-count" id="modalCount" dir="ltr"></span>
@@ -997,7 +1029,7 @@ var T = {
     contactP:"Available for brand identity, social media campaigns, motion graphics and AI video production — in Riyadh and remotely across the Gulf.",
     contactWhats:"💬 WhatsApp",
     foot:'© <span id="year"></span> Anwer Elsayed — Senior Graphic Designer · Riyadh',
-    openDrive:"Open in Drive ↗", fullPdf:"Full PDF ↗", close:"✕ Close"
+    openDrive:"Open in Drive ↗", fullPdf:"Full PDF ↗", close:"✕ Close", photos:"photos"
   },
   ar: {
     title:"أنور السيد — بورتفوليو",
@@ -1059,7 +1091,7 @@ var T = {
     contactP:"متاح لهوية بصرية وحملات سوشيال ميديا وموشن جرافيك وإنتاج فيديو بالذكاء الاصطناعي — في الرياض وعن بُعد في كل الخليج.",
     contactWhats:"💬 واتساب",
     foot:'© <span id="year"></span> أنور السيد — مصمم جرافيك أول · الرياض',
-    openDrive:"افتح في Drive ↗", fullPdf:"الملف الكامل PDF ↗", close:"✕ إغلاق"
+    openDrive:"افتح في Drive ↗", fullPdf:"الملف الكامل PDF ↗", close:"✕ إغلاق", photos:"صور"
   }
 };
 
@@ -1079,6 +1111,31 @@ var CONTACT = JSON.parse(JSON.stringify(CONTACT_DEFAULT));
 var FEATURED_IMGS = ["portraits-campaign", "national-campaign", "ramadan-campaign"];
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
+/* Campaign gallery: gallery[] holds the campaign's extra images (paths
+   under assets/uploads/ or URLs) in flip order, in addition to the cover
+   img, which is always the first image shown. Absent/empty = the old
+   single-image behaviour, so existing content keeps working untouched. */
+var GALLERY_MAX = 40;
+function cleanGallery(g){
+  if (!Array.isArray(g)) return [];
+  var out = [];
+  g.forEach(function(src){
+    src = String(src || "").trim();
+    /* Never persist data URIs or script URLs in content.json. */
+    if (!src || src.length > 2048 || /^(data:|javascript:|blob:)/i.test(src)) return;
+    if (out.length < GALLERY_MAX) out.push(src);
+  });
+  return out;
+}
+function photoCountLabel(n, forceAr){
+  if (forceAr || (typeof lang !== "undefined" && lang === "ar")){
+    if (n === 1) return "صورة واحدة";
+    if (n === 2) return "صورتين";
+    if (n >= 3 && n <= 10) return n + " صور";
+    return n + " صورة";
+  }
+  return n + " " + ((typeof T !== "undefined" && T.en && T.en.photos) || "photos");
+}
 function slugOf(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function normalizeItem(w, i){
   w = w || {};
@@ -1106,7 +1163,8 @@ function normalizeItem(w, i){
     /* Owner replaced/removed this item's image in Admin. Persisted in
        content.json; when true the owner's image (or its deliberate
        removal) always wins over the embedded built-in copy. */
-    customImage: !!w.customImage
+    customImage: !!w.customImage,
+    gallery: cleanGallery(w.gallery)
   };
 }
 function cleanAuth(a){
@@ -1203,6 +1261,16 @@ function applyTheme(theme){
 }
 
 var ADMIN_AUTH = null; /* {user, salt, hash} from content.json — never plaintext */
+/* Galleries as last loaded/published, by item id. A publish whose
+   galleries still match this baseline sends galleryChanged:false, and
+   the server then preserves the newest published galleries instead of
+   letting a stale panel wipe them (same idea as themeChanged). */
+var CURRENT_GALLERIES = {};
+function galleryBaseline(work){
+  var out = {};
+  (work || []).forEach(function(w){ out[w.id] = JSON.stringify(cleanGallery(w.gallery)); });
+  return out;
+}
 function normalizeData(d){
   d = d || {};
   return {
@@ -1253,6 +1321,34 @@ function resolveImg(w){
   if (emb && (!img || isBuiltinImgPath(img))) return emb.img;
   return imgSrc(img);
 }
+/* Session previews of just-uploaded files (path -> data URL), so a fresh
+   gallery/cover upload shows immediately instead of 404ing until the
+   Cloudflare redeploy lands. Only the path is ever published. */
+var localUploadPreview = {};
+function resolveGallerySrc(src){
+  src = String(src || "");
+  if (!src) return "";
+  if (localUploadPreview[src]) return localUploadPreview[src];
+  if (/^(https?:|data:|blob:)/i.test(src)) return imgSrc(src);
+  if (/^assets\/uploads\//.test(src)) return src;
+  if (isBuiltinImgPath(src)){
+    var base = slugOf(src.split("/").pop().replace(/\.[a-z0-9]+$/i, ""));
+    if (EMBEDDED_BY_ID[base]) return EMBEDDED_BY_ID[base].img;
+  }
+  return imgSrc(src);
+}
+/* The campaign's flip sequence: cover first, then gallery in order. */
+function campaignImages(w){
+  var out = [];
+  var cover = resolveImg(w);
+  if (cover) out.push(cover);
+  cleanGallery(w && w.gallery).forEach(function(src){
+    var r = resolveGallerySrc(src);
+    if (r) out.push(r);
+  });
+  return out;
+}
+function hasGallery(w){ return !!(w && w.type === "image" && cleanGallery(w.gallery).length); }
 /* data-fallback attribute carrying the embedded copy, for the global
    img error handler below. esc() is declared later and hoisted. */
 function imgFallbackAttr(w){
@@ -1316,6 +1412,7 @@ function applyContent(data){
   applyTheme(merged.theme);
   merged.adminAuth = cleanAuth(data && data.adminAuth);
   ADMIN_AUTH = merged.adminAuth;
+  CURRENT_GALLERIES = galleryBaseline(merged.work);
   WORK = merged.work; T = merged.texts; CONTACT = merged.contact;
   applyContactLinks();
   return merged;
@@ -1503,13 +1600,18 @@ function buildRail(cat, items){
     card.className = "card " + (w.type === "video" ? "video" : "design");
     card.style.setProperty("--i", Math.min(i, 9));
     observeReveal(card);
-    card.setAttribute("aria-label", (w.type === "video" ? T[lang].play : T[lang].view) + w[lang]);
+    var galTotal = hasGallery(w) ? campaignImages(w).length : 0;
+    card.setAttribute("aria-label", (w.type === "video" ? T[lang].play : T[lang].view) + w[lang] +
+      (galTotal > 1 ? " — " + photoCountLabel(galTotal) : ""));
     var pos = w.type === "image" ? ' style="object-position:' + POS[i % 4] + '"' : "";
     card.innerHTML =
       '<span class="thumb"><img loading="' + (i < 6 ? "eager" : "lazy") + '" decoding="async" src="' + thumbSrc(w) + '"' + imgFallbackAttr(w) + pos + ' alt="' + w[lang] + " — " + T[lang].tags[w.cat] + '" />' +
       '<span class="tag">' + T[lang].tags[w.cat] + "</span>" +
       '<span class="idx">' + pad(i + 1) + "</span>" +
       (w.type === "video" ? '<span class="play"><i>▶</i></span>' : "") +
+      (galTotal > 1
+        ? '<span class="stack-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8 12 13 3 8Z"/><path d="M3 13l9 5 9-5"/></svg>' +
+          photoCountLabel(galTotal) + "</span>" : "") +
       "</span>" +
       '<span class="meta"><b>' + w[lang] + '</b><span class="go">' + (lang === "ar" ? "↖" : "↗") + "</span></span>";
     card.addEventListener("click", function(){ openModal(w, items, i); });
@@ -1680,22 +1782,79 @@ var CONTENT_READY = new Promise(function(r){ resolveContentReady = r; });
 var modal = document.getElementById("modal"),
     modalBox = document.getElementById("modalBox"),
     modalFrame = document.getElementById("modalFrame"),
+    modalThumbs = document.getElementById("modalThumbs"),
     modalTitle = document.getElementById("modalTitle"),
     modalOpen = document.getElementById("modalOpen"),
     modalClose = document.getElementById("modalClose"),
     modalPrev = document.getElementById("modalPrev"),
     modalNext = document.getElementById("modalNext"),
     modalCount = document.getElementById("modalCount"),
-    modalList = [], modalIdx = 0;
+    modalList = [], modalIdx = 0,
+    /* Campaign mode: flipping stays INSIDE one campaign's images
+       [cover, ...gallery] instead of moving campaign to campaign. */
+    modalCampaign = null; /* { work, images:[src...], idx } */
 
-function openModal(w, list, idx){
-  if (window.__anwerTrackItem) window.__anwerTrackItem(w);
-  modalList = (list && w.type === "image") ? list : [];
-  modalIdx = typeof idx === "number" ? idx : 0;
-  modal.classList.toggle("has-nav", modalList.length > 1);
+function modalNavPaint(total, idx){
+  modal.classList.toggle("has-nav", total > 1);
   modalPrev.setAttribute("aria-label", T[lang].prev);
   modalNext.setAttribute("aria-label", T[lang].next);
-  modalCount.textContent = modalList.length > 1 ? pad(modalIdx + 1) + " / " + pad(modalList.length) : "";
+  modalCount.textContent = total > 1 ? pad(idx + 1) + " / " + pad(total) : "";
+}
+function renderCampaignImage(){
+  var c = modalCampaign; if (!c) return;
+  var src = c.images[c.idx];
+  modalFrame.innerHTML = '<img class="campaign-in" src="' + esc(src) + '" alt="' +
+    esc(c.work[lang]) + " — " + (c.idx + 1) + " / " + c.images.length + '" draggable="false" />';
+  modalNavPaint(c.images.length, c.idx);
+  modalThumbs.querySelectorAll("button").forEach(function(b, i){
+    b.setAttribute("aria-current", i === c.idx ? "true" : "false");
+    if (i === c.idx && b.scrollIntoView)
+      b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+  });
+  /* Preload neighbours so flipping feels instant. */
+  [c.idx - 1, c.idx + 1].forEach(function(i){
+    var n = c.images[(i + c.images.length) % c.images.length];
+    if (n && n !== src){ var pre = new Image(); pre.src = n; }
+  });
+}
+function openCampaign(w){
+  var images = campaignImages(w);
+  if (images.length < 2) return false;
+  modalCampaign = { work: w, images: images, idx: 0 };
+  modalList = []; modalIdx = 0;
+  modalBox.classList.add("wide");
+  modalTitle.textContent = w[lang];
+  modalClose.textContent = T[lang].close;
+  modalOpen.href = CONTACT.pdf;
+  modalOpen.textContent = T[lang].fullPdf;
+  modalThumbs.hidden = false;
+  modalThumbs.innerHTML = images.map(function(src, i){
+    return '<button type="button" data-gal-i="' + i + '" aria-current="' + (i === 0) +
+      '" aria-label="' + esc(w[lang]) + " " + (i + 1) + " / " + images.length + '">' +
+      '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" draggable="false" /></button>';
+  }).join("");
+  modalThumbs.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (!modalCampaign) return;
+      modalCampaign.idx = +b.dataset.galI;
+      renderCampaignImage();
+    });
+  });
+  renderCampaignImage();
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  return true;
+}
+function openModal(w, list, idx){
+  if (window.__anwerTrackItem) window.__anwerTrackItem(w);
+  /* A campaign with gallery images opens inside itself. */
+  if (hasGallery(w) && openCampaign(w)) return;
+  modalCampaign = null;
+  modalThumbs.hidden = true;
+  modalThumbs.innerHTML = "";
+  modalList = (list && w.type === "image") ? list : [];
+  modalIdx = typeof idx === "number" ? idx : 0;
+  modalNavPaint(modalList.length, modalIdx);
   modalTitle.textContent = w[lang];
   modalClose.textContent = T[lang].close;
   if (w.type === "video"){
@@ -1719,7 +1878,7 @@ function openModal(w, list, idx){
     modalOpen.href = v.open;
   } else {
     modalBox.classList.add("wide");
-    modalFrame.innerHTML = '<img src="' + resolveImg(w) + '"' + imgFallbackAttr(w) + ' alt="' + w[lang] + '" />';
+    modalFrame.innerHTML = '<img src="' + resolveImg(w) + '"' + imgFallbackAttr(w) + ' alt="' + w[lang] + '" draggable="false" />';
     modalOpen.href = CONTACT.pdf;
     modalOpen.textContent = T[lang].fullPdf;
   }
@@ -1729,9 +1888,19 @@ function openModal(w, list, idx){
 function closeModal(){
   modal.classList.remove("open");
   modalFrame.innerHTML = "";
+  modalThumbs.hidden = true;
+  modalThumbs.innerHTML = "";
+  modalCampaign = null;
   document.body.style.overflow = "";
 }
 function stepModal(dir){
+  if (modalCampaign){
+    var n = modalCampaign.images.length;
+    if (n < 2) return;
+    modalCampaign.idx = (modalCampaign.idx + dir + n) % n;
+    renderCampaignImage();
+    return;
+  }
   if (modalList.length < 2) return;
   var i = (modalIdx + dir + modalList.length) % modalList.length;
   openModal(modalList[i], modalList, i);
@@ -1746,6 +1915,24 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowRight") stepModal(lang === "ar" ? -1 : 1);
   if (e.key === "ArrowLeft") stepModal(lang === "ar" ? 1 : -1);
 });
+/* Swipe / drag to flip inside the campaign (touch + mouse). The sequence
+   runs in reading direction, so in Arabic a rightward swipe is "next". */
+(function(){
+  var startX = null, startY = null;
+  modalFrame.addEventListener("pointerdown", function(e){
+    if (!modalCampaign) return;
+    startX = e.clientX; startY = e.clientY;
+  });
+  modalFrame.addEventListener("pointerup", function(e){
+    if (!modalCampaign || startX === null) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    var next = lang === "ar" ? dx > 0 : dx < 0;
+    stepModal(next ? 1 : -1);
+  });
+  modalFrame.addEventListener("pointercancel", function(){ startX = startY = null; });
+})();
 
 /* ---- Privacy-light first-party analytics ------------------------------
    No cookies, no personal data: a random per-tab session id, language,
@@ -1858,6 +2045,7 @@ var adminData = null, adminDirty = false, adminFilter = "all",
    sha first; this is only a record of what the panel last synced with. */
 var adminContentSha = null, adminDeletedIds = {}, adminPublishing = false;
 var adminUploadsPending = 0, adminFetchArmed = false, adminUploadMsg = null;
+var adminGalleryMsg = null, adminConfirmGalleryDelete = null;
 var adminPanel = document.getElementById("adminPanel"),
     adminBody = document.getElementById("adminBody");
 
@@ -1906,6 +2094,8 @@ function publishableData(data){
         (!w.img && w.type !== "video")))
       w.img = canonicalBuiltinPath(emb);
     if (!w.customImage) delete w.customImage;
+    w.gallery = cleanGallery(w.gallery);
+    if (!w.gallery.length) delete w.gallery;
   });
   return out;
 }
@@ -2206,7 +2396,7 @@ function enterAdmin(){
   var keepEdits = !!(adminData && adminDirty);
   if (!keepEdits){
     adminData = fullData(RAW_CONTENT || EMBEDDED);
-    adminDeletedIds = {}; adminPreview = {}; adminUploadMsg = null;
+    adminDeletedIds = {}; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null;
     themeOnlyDirty = false; themePublishArmed = false;
     applyTheme(adminData.theme);
     hideThemeBar();
@@ -2223,7 +2413,7 @@ function logoutAdmin(){
   setUnlocked(null); clearCreds(); tokenMode = false; serverState = "unknown";
   applyTheme(CURRENT_THEME); hideThemeBar();
   themeOnlyDirty = false; themePublishArmed = false;
-  adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; setDirty(false);
+  adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null; setDirty(false);
   adminStatus("");
   renderLogin();
 }
@@ -2818,8 +3008,9 @@ function fetchLatest(){
     if (remote.rawAuth) ADMIN_AUTH = remote.rawAuth;
     else if (adminData.adminAuth) ADMIN_AUTH = adminData.adminAuth;
     adminEditing = null; adminConfirmDelete = null; adminDeletedIds = {};
-    adminPreview = {}; adminUploadMsg = null;
+    adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null;
     CURRENT_THEME = cleanTheme(adminData.theme);
+    CURRENT_GALLERIES = galleryBaseline(adminData.work);
     applyTheme(CURRENT_THEME); hideThemeBar();
     themeOnlyDirty = false; themePublishArmed = false;
     setDirty(false); renderAdmin();
@@ -2856,6 +3047,7 @@ function renderWorkList(){
       (thumb ? '<img src="' + esc(thumb) + '"' + imgFallbackAttr(w) + ' alt="" loading="lazy" decoding="async" />' : '<img alt="" />') +
       '<div class="tt"><b>' + esc(w.ar || w.en || "بدون عنوان") +
       (w.featured ? '<span class="a-badge">★ البانر</span>' : "") +
+      (hasGallery(w) ? '<span class="a-badge">🖼 ' + photoCountLabel(campaignImages(w).length, true) + "</span>" : "") +
       (w.visible ? "" : '<span class="a-badge dim">مخفي</span>') + "</b>" +
       "<span>" + esc(w.en) + " · " + catLabel(w.cat) + (w.type === "video" ? " · فيديو" + (srcLabel ? " · " + srcLabel : "") : " · صورة") + "</span></div>" +
       '<div class="a-row">' +
@@ -2877,6 +3069,116 @@ function renderWorkList(){
   });
   bindEditor(list);
 }
+
+/* ---- صور الحملة: the campaign's own gallery inside one work item ----
+   The cover (w.img) is image #1; gallery[] are the rest, in flip order.
+   Visitors clicking the card flip through [cover, ...gallery] only. */
+function galleryHtml(w){
+  if (w.type !== "image") return "";
+  var gal = cleanGallery(w.gallery);
+  var total = (w.img ? 1 : 0) + gal.length;
+  var cells = "";
+  if (w.img){
+    var coverSrc = adminPreview[w.id] || resolveImg(w);
+    cells += '<div class="gal-item is-cover">' +
+      '<img src="' + esc(coverSrc) + '"' + imgFallbackAttr(w) + ' alt="" loading="lazy" decoding="async" />' +
+      '<div class="gal-cap">★ الغلاف — الصورة 1</div>' +
+      '<div class="gal-btns"><button type="button" disabled>دي أول صورة بتظهر</button></div></div>';
+  }
+  cells += gal.map(function(src, i){
+    var disp = localUploadPreview[src] || resolveGallerySrc(src);
+    var key = w.id + ":" + i;
+    return '<div class="gal-item" draggable="true" data-gal-item="' + i + '">' +
+      '<img src="' + esc(disp) + '" alt="" loading="lazy" decoding="async" draggable="false" />' +
+      '<div class="gal-cap">الصورة ' + (i + 2) + " من " + total + "</div>" +
+      '<div class="gal-btns">' +
+      '<button type="button" data-gal-act="cover" data-id="' + esc(w.id) + '" data-i="' + i + '">★ خلّيها الغلاف</button>' +
+      '<button type="button" data-gal-act="earlier" data-id="' + esc(w.id) + '" data-i="' + i + '" aria-label="تقديم الصورة">تقديم ↑</button>' +
+      '<button type="button" data-gal-act="later" data-id="' + esc(w.id) + '" data-i="' + i + '" aria-label="تأخير الصورة">تأخير ↓</button>' +
+      '<button type="button" class="danger" data-gal-act="delete" data-id="' + esc(w.id) + '" data-i="' + i + '">' +
+        (adminConfirmGalleryDelete === key ? "متأكد؟ احذف" : "حذف") + "</button>" +
+      "</div></div>";
+  }).join("");
+  return '<div class="gal-box" id="adminGallery">' +
+    "<h4>🖼 صور الحملة" + (total > 1 ? " — " + photoCountLabel(total, true) : "") + "</h4>" +
+    '<p class="sub">الحملة مش صورة واحدة: الغلاف اللي فوق هو أول صورة، وارفع هنا باقي صور الحملة (10 أو 15 صورة مرة واحدة عادي). ' +
+    "الزائر لما يدوس على كارت الحملة هيقلّب بين صورها دي بس، مش بين حملة وحملة. " +
+    "رتّب بالسحب أو بأزرار تقديم/تأخير، وأي صورة تقدر تخلّيها هي الغلاف.</p>" +
+    (cells ? '<div class="gal-grid">' + cells + "</div>"
+           : '<p class="a-status">لسه مفيش صور جوه الحملة دي — ارفع صورها من تحت.</p>') +
+    '<label class="a-field"><span>رفع صور الحملة من جهازك <small>اختار كذا صورة مرة واحدة، كل واحدة بتتصغّر وتتضغط وتترفع لوحدها بالترتيب، وبعد ما يخلصوا كلهم بيتنشروا لوحدهم</small></span>' +
+    '<input type="file" accept="image/*" multiple aria-label="رفع صور الحملة من جهازك" data-gallery-upload="' + esc(w.id) + '" /></label>' +
+    '<div class="gal-url"><input type="url" dir="ltr" id="galleryUrlInput" aria-label="رابط صورة للحملة" ' +
+    'placeholder="https://… أو رابط Google Drive لصورة واحدة" />' +
+    '<button class="a-btn small" type="button" data-gal-act="addurl" data-id="' + esc(w.id) + '">+ ضيف بالرابط</button></div>' +
+    '<p class="a-status' + (adminGalleryMsg && adminGalleryMsg.id === w.id && adminGalleryMsg.kind ? " " + adminGalleryMsg.kind : "") +
+      '" id="adminGalleryStatus" aria-live="polite">' +
+      (adminGalleryMsg && adminGalleryMsg.id === w.id ? esc(adminGalleryMsg.msg) : "") + "</p>" +
+    '<div class="a-row"><button class="a-btn small solid" type="button" data-act="savepub" data-id="' + esc(w.id) + '">💾 حفظ ونشر صور الحملة</button></div>' +
+    "</div>";
+}
+function setGalleryMsg(id, msg, kind){
+  adminGalleryMsg = msg ? { id: id, msg: msg, kind: kind || "" } : null;
+  var el = document.getElementById("adminGalleryStatus");
+  if (el){ el.textContent = msg || ""; el.className = "a-status" + (kind ? " " + kind : ""); }
+  adminStatus(msg, kind);
+}
+function galleryAction(act, id, i){
+  var w = findItem(id); if (!w) return;
+  w.gallery = cleanGallery(w.gallery);
+  if (act === "addurl"){
+    var inp = document.getElementById("galleryUrlInput");
+    var url = inp ? inp.value.trim() : "";
+    if (!url){ setGalleryMsg(id, "الصق رابط الصورة الأول.", "err"); return; }
+    if (!/^(https?:\/\/|assets\/)/i.test(url)){
+      setGalleryMsg(id, "الرابط ده مش صالح — الصق رابط صورة مباشر أو رابط Google Drive.", "err"); return;
+    }
+    if (w.gallery.length >= GALLERY_MAX){
+      setGalleryMsg(id, "الحملة وصلت للحد الأقصى (" + GALLERY_MAX + " صورة زيادة عن الغلاف). احذف صورة الأول.", "err"); return;
+    }
+    w.gallery.push(url);
+    adminConfirmGalleryDelete = null;
+    setDirty(true); renderWorkList();
+    setGalleryMsg(id, "اتضافت الصورة للحملة (" + photoCountLabel(campaignImages(w).length, true) +
+      "). دوس «حفظ ونشر صور الحملة» عشان تظهر في الموقع.", "ok");
+    return;
+  }
+  if (i < 0 || i >= w.gallery.length) return;
+  if (act === "delete"){
+    var key = id + ":" + i;
+    if (adminConfirmGalleryDelete !== key){
+      adminConfirmGalleryDelete = key; renderWorkList();
+      setGalleryMsg(id, "دوس «متأكد؟ احذف» على الصورة نفسها عشان تتحذف من الحملة.", "err");
+      return;
+    }
+    w.gallery.splice(i, 1);
+    adminConfirmGalleryDelete = null;
+    setDirty(true); renderWorkList();
+    setGalleryMsg(id, "اتحذفت الصورة من الحملة. دوس «حفظ ونشر صور الحملة» عشان الحذف يظهر في الموقع.", "ok");
+    return;
+  }
+  adminConfirmGalleryDelete = null;
+  if (act === "earlier" && i > 0){
+    var t = w.gallery[i - 1]; w.gallery[i - 1] = w.gallery[i]; w.gallery[i] = t;
+  } else if (act === "later" && i < w.gallery.length - 1){
+    var t2 = w.gallery[i + 1]; w.gallery[i + 1] = w.gallery[i]; w.gallery[i] = t2;
+  } else if (act === "cover"){
+    /* Swap: chosen image becomes the cover, old cover takes its place
+       in the flip order — no image is lost or duplicated. */
+    var chosen = w.gallery[i];
+    if (w.img) w.gallery[i] = w.img; else w.gallery.splice(i, 1);
+    w.img = chosen;
+    var emb = builtinFor(w);
+    w.customImage = emb ? chosen !== canonicalBuiltinPath(emb) : true;
+    delete adminPreview[id];
+    setDirty(true); renderWorkList();
+    setGalleryMsg(id, "بقت دي صورة الغلاف، والغلاف القديم دخل مكانها في ترتيب الحملة. دوس «حفظ ونشر صور الحملة».", "ok");
+    return;
+  } else return;
+  setDirty(true); renderWorkList();
+  setGalleryMsg(id, "اتغيّر ترتيب صور الحملة. دوس «حفظ ونشر صور الحملة» عشان يظهر في الموقع.", "ok");
+}
+
 function editorHtml(w){
   var thumb = adminPreview[w.id] || thumbSrc(w);
   function field(label, name, value, dir, hint){
@@ -2906,6 +3208,7 @@ function editorHtml(w){
     (w.customImage && builtinFor(w)
       ? '<p class="a-status ok">الصورة دي إنت اللي غيّرتها، وهتفضل بدل الصورة الأصلية ومش هترجع لها لوحدها.</p>'
       : "") +
+    galleryHtml(w) +
     field("رابط يوتيوب (YouTube)", "videoUrl", w.videoUrl, "ltr", "ارفع الفيديو على يوتيوب والصق رابطه هنا (watch أو youtu.be أو shorts) وهيشتغل جوه الموقع. روابط Drive وVimeo القديمة لسه شغالة لحد ما تبدّلها") +
     '<div class="a-row"><button class="a-btn small solid" type="button" data-act="savepub" data-id="' + esc(w.id) + '">💾 حفظ ونشر التعديلات</button>' +
     (w.customImage && builtinFor(w)
@@ -2955,6 +3258,49 @@ function bindEditor(list){
       if (inp.files && inp.files[0]) uploadImage(inp.files[0], findItem(inp.dataset.upload));
     });
   });
+  list.querySelectorAll("[data-gal-act]").forEach(function(b){
+    b.addEventListener("click", function(){
+      galleryAction(b.dataset.galAct, b.dataset.id, parseInt(b.dataset.i, 10));
+    });
+  });
+  list.querySelectorAll("[data-gallery-upload]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      if (inp.files && inp.files.length)
+        uploadGalleryImages(Array.prototype.slice.call(inp.files), findItem(inp.dataset.galleryUpload));
+    });
+  });
+  var galUrl = list.querySelector("#galleryUrlInput");
+  if (galUrl) galUrl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault();
+      var btn = list.querySelector('[data-gal-act="addurl"]');
+      if (btn) galleryAction("addurl", btn.dataset.id, -1);
+    }
+  });
+  /* Drag to reorder gallery thumbnails (desktop); تقديم/تأخير cover touch. */
+  var dragFrom = null;
+  list.querySelectorAll("[data-gal-item]").forEach(function(el){
+    el.addEventListener("dragstart", function(e){
+      dragFrom = parseInt(el.dataset.galItem, 10);
+      el.classList.add("dragging");
+      if (e.dataTransfer){ e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", String(dragFrom)); } catch (err) {} }
+    });
+    el.addEventListener("dragend", function(){ el.classList.remove("dragging"); dragFrom = null; });
+    el.addEventListener("dragover", function(e){ e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move"; });
+    el.addEventListener("drop", function(e){
+      e.preventDefault();
+      var to = parseInt(el.dataset.galItem, 10);
+      if (dragFrom === null || dragFrom === to || !adminEditing) return;
+      var w = findItem(adminEditing); if (!w) return;
+      w.gallery = cleanGallery(w.gallery);
+      var moved = w.gallery.splice(dragFrom, 1)[0];
+      w.gallery.splice(to, 0, moved);
+      dragFrom = null; adminConfirmGalleryDelete = null;
+      setDirty(true); renderWorkList();
+      setGalleryMsg(w.id, "اتغيّر ترتيب صور الحملة. دوس «حفظ ونشر صور الحملة» عشان يظهر في الموقع.", "ok");
+    });
+  });
 }
 function workAction(act, id){
   var w = findItem(id); if (!w) return;
@@ -2998,7 +3344,7 @@ function addWorkItem(){
   var item = {
     id: "work-" + Date.now(), cat: cat, type: cat === "images" ? "image" : "video",
     img: "", videoUrl: "", en: "New work", ar: "عمل جديد",
-    featured: false, featuredOrder: 99, visible: true, customImage: false
+    featured: false, featuredOrder: 99, visible: true, customImage: false, gallery: []
   };
   var last = -1;
   adminData.work.forEach(function(w, i){ if (w.cat === cat) last = i; });
@@ -3046,6 +3392,34 @@ function setUploadMsg(id, msg, kind){
   if (el){ el.textContent = msg || ""; el.className = "a-status" + (kind ? " " + kind : ""); }
   adminStatus(msg, kind);
 }
+function readBlobDataUrl(blob){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = function(){ reject(new Error("مش قادر أقرأ الصورة دي. جرّب صورة تانية.")); };
+    reader.onload = function(){ resolve(String(reader.result || "")); };
+    reader.readAsDataURL(blob);
+  });
+}
+/* Compress + upload ONE image file; resolves { path, dataUrl, kb }.
+   The unique suffix keeps batch uploads from ever colliding on a path. */
+function uploadOneImageFile(file, suffix){
+  if (file.size > 25 * 1024 * 1024)
+    return Promise.reject(new Error("الصورة أكبر من 25MB، صغّرها الأول وحاول تاني."));
+  return compressImage(file).then(function(out){
+    return readBlobDataUrl(out.blob).then(function(dataUrl){
+      var b64 = dataUrl.split(",")[1] || "";
+      var name = slugOf(file.name.replace(/\.[a-z0-9]+$/i, "")) || "image";
+      var uniq = Date.now() + "-" + (suffix || 0) + "-" +
+        Math.random().toString(36).slice(2, 7);
+      var path = "assets/uploads/" + uniq + "-" + name + "." + out.ext;
+      return ghPutFileWithRetry(path, b64, "رفع صورة من لوحة التحكم: " + path)
+        .then(function(){
+          localUploadPreview[path] = dataUrl;
+          return { path: path, dataUrl: dataUrl, kb: Math.round(out.blob.size / 1024) };
+        });
+    });
+  });
+}
 function uploadImage(file, w){
   if (!w) return;
   var id = w.id;
@@ -3067,50 +3441,110 @@ function uploadImage(file, w){
     setUploadMsg(id, "❌ الصورة الجديدة ما اترفعتش: " + ghErrorText(e) +
       " الصورة الحالية لسه زي ما هي، اختار الصورة تاني.", "err");
   }
-  compressImage(file).then(function(out){
-    var reader = new FileReader();
-    reader.onerror = function(){ fail(new Error("مش قادر أقرأ الصورة دي. جرّب صورة تانية.")); };
-    reader.onload = function(){
-      var dataUrl = String(reader.result || "");
-      var b64 = dataUrl.split(",")[1] || "";
-      var name = slugOf(file.name.replace(/\.[a-z0-9]+$/i, "")) || "image";
-      var path = "assets/uploads/" + Date.now() + "-" + name + "." + out.ext;
-      setUploadMsg(id, "⏳ برفع الصورة الجديدة للموقع…");
-      ghPutFileWithRetry(path, b64, "رفع صورة من لوحة التحكم: " + path).then(function(){
-        adminUploadsPending--;
-        /* Re-find the item: adminData may have been reloaded while the
-           upload was in flight, and writing to the stale object would
-           lose the new image. */
-        var cur = findItem(id);
-        if (!cur){
-          setUploadMsg(id, "اترفعت الصورة لكن العنصر اتحذف أثناء الرفع، فما اتربطتش بحاجة.", "err");
-          return;
-        }
-        cur.img = path;
-        cur.customImage = true; /* owner's image wins over built-in, forever */
-        adminPreview[id] = dataUrl;
-        setDirty(true);
+  setUploadMsg(id, "⏳ برفع الصورة الجديدة للموقع…");
+  uploadOneImageFile(file, 0).then(function(up){
+    adminUploadsPending--;
+    /* Re-find the item: adminData may have been reloaded while the
+       upload was in flight, and writing to the stale object would
+       lose the new image. */
+    var cur = findItem(id);
+    if (!cur){
+      setUploadMsg(id, "اترفعت الصورة لكن العنصر اتحذف أثناء الرفع، فما اتربطتش بحاجة.", "err");
+      return;
+    }
+    cur.img = up.path;
+    cur.customImage = true; /* owner's image wins over built-in, forever */
+    adminPreview[id] = up.dataUrl;
+    setDirty(true);
+    renderWorkList();
+    setUploadMsg(id, "✓ اترفعت الصورة الجديدة (" + up.kb + "KB بعد الضغط) وبننشرها دلوقتي…", "ok");
+    /* Choosing an image IS saving it: publish right away instead of
+       relying on a second manual step that was easy to miss (and
+       whose omission looked exactly like "it doesn't save"). If
+       another upload is still running, publishAdmin waits via the
+       pending guard and the last upload triggers the publish. */
+    if (adminUploadsPending === 0){
+      publishAdmin(function(){
+        setUploadMsg(id, "✓ اتحفظت واتنشرت الصورة الجديدة. هتظهر في الموقع خلال دقيقة تقريباً بعد تحديث Cloudflare.", "ok");
         renderWorkList();
-        var kb = Math.round(out.blob.size / 1024);
-        setUploadMsg(id, "✓ اترفعت الصورة الجديدة (" + kb + "KB بعد الضغط) وبننشرها دلوقتي…", "ok");
-        /* Choosing an image IS saving it: publish right away instead of
-           relying on a second manual step that was easy to miss (and
-           whose omission looked exactly like "it doesn't save"). If
-           another upload is still running, publishAdmin waits via the
-           pending guard and the last upload triggers the publish. */
-        if (adminUploadsPending === 0){
-          publishAdmin(function(){
-            setUploadMsg(id, "✓ اتحفظت واتنشرت الصورة الجديدة. هتظهر في الموقع خلال دقيقة تقريباً بعد تحديث Cloudflare.", "ok");
-            renderWorkList();
-          }, { onFail: function(){
-            setUploadMsg(id, "اترفعت الصورة الجديدة ولسه محفوظة في اللوحة، بس النشر ما كملش — شوف الرسالة فوق، صلّحها ودوس «حفظ ونشر التعديلات».", "err");
-            renderWorkList();
-          } });
-        }
-      }).catch(fail);
-    };
-    reader.readAsDataURL(out.blob);
+      }, { onFail: function(){
+        setUploadMsg(id, "اترفعت الصورة الجديدة ولسه محفوظة في اللوحة، بس النشر ما كملش — شوف الرسالة فوق، صلّحها ودوس «حفظ ونشر التعديلات».", "err");
+        renderWorkList();
+      } });
+    }
   }).catch(fail);
+}
+/* Multi-upload into one campaign: files go up SEQUENTIALLY (each is its
+   own GitHub commit), appended to gallery[] in selection order with
+   Arabic progress, then ONE publish at the end. Partial failures keep
+   the successes and say exactly how many did not make it. */
+function uploadGalleryImages(files, w){
+  if (!w || !files.length) return;
+  var id = w.id;
+  files = files.filter(function(f){ return /^image\//.test(f.type || ""); });
+  if (!files.length){
+    setGalleryMsg(id, "الملفات اللي اخترتها مش صور. اختار صور الحملة.", "err"); return;
+  }
+  var room = GALLERY_MAX - cleanGallery(w.gallery).length;
+  if (room <= 0){
+    setGalleryMsg(id, "الحملة وصلت للحد الأقصى (" + GALLERY_MAX + " صورة زيادة عن الغلاف). احذف صورة الأول.", "err"); return;
+  }
+  var trimmed = 0;
+  if (files.length > room){ trimmed = files.length - room; files = files.slice(0, room); }
+  var wasDirty = adminDirty;
+  adminUploadsPending++;
+  setDirty(true);
+  renderWorkList();
+  setGalleryMsg(id, "⏳ هنرفع " + photoCountLabel(files.length, true) + " للحملة واحدة واحدة…" +
+    (trimmed ? " (سيبنا " + trimmed + " زيادة عن الحد الأقصى)" : ""));
+  var done = 0, failed = 0;
+  function next(i){
+    if (i >= files.length){
+      adminUploadsPending--;
+      var cur = findItem(id);
+      if (!cur){
+        setGalleryMsg(id, "العنصر اتحذف أثناء الرفع، فالصور ما اتربطتش بحاجة.", "err");
+        return;
+      }
+      renderWorkList();
+      if (!done){
+        if (!wasDirty) setDirty(false);
+        setGalleryMsg(id, "❌ ولا صورة اترفعت للحملة. شوف الرسالة فوق وحاول تاني — الحملة زي ما هي.", "err");
+        return;
+      }
+      var summary = "✓ اترفع " + done + " من " + files.length + " صورة للحملة" +
+        (failed ? " (" + failed + " ما اترفعوش، اختارهم تاني)" : "") +
+        " — الحملة بقت " + photoCountLabel(campaignImages(cur).length, true) + " وبننشرها دلوقتي…";
+      setGalleryMsg(id, summary, failed ? "err" : "ok");
+      publishAdmin(function(){
+        renderWorkList();
+        setGalleryMsg(id, "✓ اتحفظت واتنشرت صور الحملة (" +
+          photoCountLabel(campaignImages(findItem(id) || cur).length, true) +
+          "). الزائر هيدوس على الحملة ويقلّب بين صورها. هتظهر في الموقع خلال دقيقة تقريباً بعد تحديث Cloudflare.", "ok");
+      }, { onFail: function(){
+        renderWorkList();
+        setGalleryMsg(id, "اترفعت صور الحملة ولسه محفوظة في اللوحة، بس النشر ما كملش — شوف الرسالة فوق، صلّحها ودوس «حفظ ونشر صور الحملة».", "err");
+      } });
+      return;
+    }
+    setGalleryMsg(id, "⏳ برفع صورة " + (i + 1) + " من " + files.length + " للحملة…");
+    uploadOneImageFile(files[i], i + 1).then(function(up){
+      var cur = findItem(id);
+      if (cur){
+        cur.gallery = cleanGallery(cur.gallery);
+        cur.gallery.push(up.path);
+        done++;
+      } else failed++;
+    }).catch(function(e){
+      failed++;
+      if (e && e.notConfigured) showTokenFallback();
+      adminStatus("صورة " + (i + 1) + " من " + files.length + " ما اترفعتش: " + ghErrorText(e), "err");
+    }).then(function(){
+      renderWorkList();
+      next(i + 1);
+    });
+  }
+  next(0);
 }
 function renderTextFields(){
   var box = document.getElementById("adminTextFields");
@@ -3213,6 +3647,37 @@ function mergeMissingWork(local, remote){
     if (!have[w.id] && !adminDeletedIds[w.id]) local.work.push(clone(w));
   });
 }
+function galleriesChanged(data){
+  var now = galleryBaseline(data && data.work);
+  var ids = {};
+  Object.keys(now).forEach(function(id){ ids[id] = true; });
+  Object.keys(CURRENT_GALLERIES).forEach(function(id){ ids[id] = true; });
+  return Object.keys(ids).some(function(id){
+    /* A deleted item's gallery going away is not a gallery edit. */
+    if (!(id in now)) return false;
+    return now[id] !== (CURRENT_GALLERIES[id] || "[]");
+  });
+}
+/* A publish that did not itself edit galleries must never wipe the
+   newest published ones (stale panel, theme-only publish, old cached
+   code) — same protection the palette gets from themeChanged. The
+   owner's custom cover flag is preserved the same way when the cover
+   itself did not change. */
+function preserveRemoteWorkFields(data, remote, opts){
+  if (!remote || !Array.isArray(remote.work) || !data || !Array.isArray(data.work)) return;
+  var byId = {};
+  remote.work.forEach(function(w){ byId[w.id] = w; });
+  data.work.forEach(function(w){
+    var r = byId[w.id]; if (!r) return;
+    if (!(opts && opts.galleryChanged) && cleanGallery(r.gallery).length)
+      w.gallery = cleanGallery(r.gallery);
+    else
+      w.gallery = cleanGallery(w.gallery);
+    if (w.customImage === undefined && r.customImage &&
+        (w.img === r.img || (w.img && !isBuiltinImgPath(w.img))))
+      w.customImage = true;
+  });
+}
 function publishContentWithRetry(data, token, opts){
   opts = opts || {};
   if (!token && useServer()){
@@ -3223,12 +3688,20 @@ function publishContentWithRetry(data, token, opts){
       content: publishableData(data),
       changeAuth: !!opts.keepLocalAuth,
       themeChanged: !!opts.themeChanged,
+      galleryChanged: !!opts.galleryChanged,
       deletedIds: Object.keys(adminDeletedIds)
     }).then(function(res){
       if (res && res.sha) adminContentSha = res.sha;
       /* The server preserves a newer published palette when this publish
          did not change colors — adopt whatever actually landed. */
       if (res && res.theme) data.theme = cleanTheme(res.theme);
+      /* Same for galleries: if the server preserved newer published
+         campaign images, adopt what actually landed. */
+      if (res && res.galleries && Array.isArray(data.work))
+        data.work.forEach(function(w){
+          if (Object.prototype.hasOwnProperty.call(res.galleries, w.id))
+            w.gallery = cleanGallery(res.galleries[w.id]);
+        });
       if (res && res.adminAuth && !opts.keepLocalAuth){
         data.adminAuth = cleanAuth(res.adminAuth) || data.adminAuth;
         ADMIN_AUTH = data.adminAuth;
@@ -3247,6 +3720,7 @@ function publishContentWithRetry(data, token, opts){
       }
       if (!opts.themeChanged && remote.data && remote.data.theme)
         data.theme = cleanTheme(remote.data.theme);
+      preserveRemoteWorkFields(data, remote.data, opts);
       if (attempts > 1 && remote.data) mergeMissingWork(data, remote.data);
       return putContent(data, remote.sha, token).then(function(res){
         if (res && res.content && res.content.sha) adminContentSha = res.content.sha;
@@ -3360,7 +3834,9 @@ function publishAdmin(onDone, opts){
   publishContentWithRetry(adminData, null, {
     keepLocalAuth: !!opts.keepLocalAuth,
     themeChanged: opts.themeChanged !== undefined ? !!opts.themeChanged
-      : !themeEquals(adminData.theme, CURRENT_THEME)
+      : !themeEquals(adminData.theme, CURRENT_THEME),
+    galleryChanged: opts.galleryChanged !== undefined ? !!opts.galleryChanged
+      : galleriesChanged(adminData)
   })
     .then(function(){
       RAW_CONTENT = clone(adminData);

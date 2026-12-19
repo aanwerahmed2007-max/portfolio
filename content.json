@@ -623,7 +623,7 @@
       "workSub": "مشاريع حقيقية من البورتفوليو بتاعي، متقسمة حسب النوع — صور وفيديوهات وموشن وذكاء اصطناعي. اسحب أو مرّر بالجنب في كل مجموعة، ودوس على أي عمل عشان تشوفه أو تشغّله.",
       "bannerKick": "حملات مختارة",
       "bannerH": "الصُّــ<span class=\"out\">وَر</span><span class=\"acc\">.</span>",
-      "bannerSub": "أربعتاشر سلسلة حملات سوشيال ميديا — تصاميم موسمية وترويجية ومستمرة لبراندات في السعودية ومصر.",
+      "bannerSub": "سلسلة حملات سوشيال ميديا — تصاميم موسمية وترويجية ومستمرة لبراندات في السعودية ومصر.",
       "dragHint": "اسحب / مرّر",
       "swipeEnd": "كمّل تمرير",
       "prev": "السابق",
@@ -743,6 +743,16 @@
     "behance": "https://www.behance.net/anwerelsayed",
     "drive": "https://drive.google.com/drive/folders/1jHd0uCd8JMMsXebaVHeE-iwO_o4yB3re",
     "pdf": "https://drive.google.com/file/d/1C5wXbTn6R5-BGS-D0Apb1MtzUtNwjKZg/view"
+  },
+  "theme": {
+    "bg": "#262626",
+    "surface": "#303030",
+    "surface2": "#3a3a3a",
+    "accent": "#c9a45c",
+    "accent2": "#ecd28f",
+    "text": "#f6f3ec",
+    "muted": "#bcb6aa",
+    "border": "#f4f1ea"
   },
   "adminAuth": {
     "user": "anwer",

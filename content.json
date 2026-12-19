@@ -180,109 +180,83 @@
    "visible": true
   },
   {
-   "id": "yt-hollywood-smile",
+   "id": "yt-dental-services",
    "cat": "ai",
    "type": "video",
-   "img": "https://i.ytimg.com/vi/_8_CYBlSlNs/hqdefault.jpg",
+   "ar": "خدمات الأسنان بالذكاء الاصطناعي",
+   "en": "AI Dental Services",
+   "videos": [
+    {
+     "url": "https://youtube.com/shorts/_8_CYBlSlNs",
+     "ar": "ابتسامة هوليود",
+     "en": "Hollywood Smile",
+     "thumb": "https://i.ytimg.com/vi/_8_CYBlSlNs/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/UX0k7TA-Z0w",
+     "ar": "التقويم الشفاف",
+     "en": "Clear Aligners",
+     "thumb": "https://i.ytimg.com/vi/UX0k7TA-Z0w/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/PusoUjcGGyc",
+     "ar": "تقويم الأسنان",
+     "en": "Orthodontics",
+     "thumb": "https://i.ytimg.com/vi/PusoUjcGGyc/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/IeWDXdt1oTM",
+     "ar": "زراعة الأسنان",
+     "en": "Dental Implants",
+     "thumb": "https://i.ytimg.com/vi/IeWDXdt1oTM/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/Ou8KWWbnqqQ",
+     "ar": "خدمات وعروض الأسعار",
+     "en": "Services & Prices",
+     "thumb": "https://i.ytimg.com/vi/Ou8KWWbnqqQ/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/OqmgNv0oTk4",
+     "ar": "العروض ما خلصت",
+     "en": "Offers Still On",
+     "thumb": "https://i.ytimg.com/vi/OqmgNv0oTk4/hqdefault.jpg"
+    }
+   ],
    "videoUrl": "https://youtube.com/shorts/_8_CYBlSlNs",
-   "ar": "ابتسامة هوليود",
-   "en": "Hollywood Smile",
+   "img": "https://i.ytimg.com/vi/_8_CYBlSlNs/hqdefault.jpg",
    "featured": false,
    "featuredOrder": 99,
    "visible": true
   },
   {
-   "id": "yt-clear-aligners",
+   "id": "yt-aaji-branches",
    "cat": "ai",
    "type": "video",
-   "img": "https://i.ytimg.com/vi/UX0k7TA-Z0w/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/UX0k7TA-Z0w",
-   "ar": "التقويم الشفاف",
-   "en": "Clear Aligners",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-orthodontics",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/PusoUjcGGyc/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/PusoUjcGGyc",
-   "ar": "تقويم الأسنان",
-   "en": "Orthodontics",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-implants",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/IeWDXdt1oTM/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/IeWDXdt1oTM",
-   "ar": "زراعة الأسنان",
-   "en": "Dental Implants",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-services-prices",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/Ou8KWWbnqqQ/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/Ou8KWWbnqqQ",
-   "ar": "خدمات وعروض الأسعار",
-   "en": "Services & Prices",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-offers",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/OqmgNv0oTk4/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/OqmgNv0oTk4",
-   "ar": "العروض ما خلصت",
-   "en": "Offers Still On",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-bisha",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/3nZiU5WeBrM/hqdefault.jpg",
+   "ar": "فروع عاجي بالذكاء الاصطناعي",
+   "en": "Aaji Branches AI",
+   "videos": [
+    {
+     "url": "https://youtube.com/shorts/3nZiU5WeBrM",
+     "ar": "فرع بيشة",
+     "en": "Bisha Branch",
+     "thumb": "https://i.ytimg.com/vi/3nZiU5WeBrM/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/blfRJuibIdQ",
+     "ar": "فرع رفحاء",
+     "en": "Rafha Branch",
+     "thumb": "https://i.ytimg.com/vi/blfRJuibIdQ/hqdefault.jpg"
+    },
+    {
+     "url": "https://youtube.com/shorts/sogvyxjygCw",
+     "ar": "فرع حائل",
+     "en": "Hail Branch",
+     "thumb": "https://i.ytimg.com/vi/sogvyxjygCw/hqdefault.jpg"
+    }
+   ],
    "videoUrl": "https://youtube.com/shorts/3nZiU5WeBrM",
-   "ar": "فرع بيشة",
-   "en": "Bisha Branch",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-rafha",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/blfRJuibIdQ/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/blfRJuibIdQ",
-   "ar": "فرع رفحاء",
-   "en": "Rafha Branch",
-   "featured": false,
-   "featuredOrder": 99,
-   "visible": true
-  },
-  {
-   "id": "yt-hail",
-   "cat": "ai",
-   "type": "video",
-   "img": "https://i.ytimg.com/vi/sogvyxjygCw/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/sogvyxjygCw",
-   "ar": "فرع حائل",
-   "en": "Hail Branch",
+   "img": "https://i.ytimg.com/vi/3nZiU5WeBrM/hqdefault.jpg",
    "featured": false,
    "featuredOrder": 99,
    "visible": true
@@ -291,10 +265,18 @@
    "id": "yt-dr-aaji",
    "cat": "ai",
    "type": "video",
-   "img": "https://i.ytimg.com/vi/zesW-OKqhGY/hqdefault.jpg",
-   "videoUrl": "https://youtube.com/shorts/zesW-OKqhGY",
    "ar": "شخصية دكتور عاجي",
    "en": "Dr Aaji Character",
+   "videos": [
+    {
+     "url": "https://youtube.com/shorts/zesW-OKqhGY",
+     "ar": "شخصية دكتور عاجي",
+     "en": "Dr Aaji Character",
+     "thumb": "https://i.ytimg.com/vi/zesW-OKqhGY/hqdefault.jpg"
+    }
+   ],
+   "videoUrl": "https://youtube.com/shorts/zesW-OKqhGY",
+   "img": "https://i.ytimg.com/vi/zesW-OKqhGY/hqdefault.jpg",
    "featured": false,
    "featuredOrder": 99,
    "visible": true

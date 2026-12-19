@@ -314,6 +314,24 @@
   .modal-thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
   .modal-thumbs button:hover{opacity:.9}
   .modal-thumbs button[aria-current="true"]{opacity:1;border-color:var(--acc);transform:translateY(-2px)}
+  /* Video album strip: thumbnail + title per video, like the campaign
+     image strip but labelled, since videos need their names to pick. */
+  .modal-thumbs.video-strip button{width:96px;height:auto;text-align:start;border-radius:10px}
+  .modal-thumbs.video-strip button img{height:64px}
+  .modal-thumbs.video-strip .vt{display:block;padding:6px 8px 8px;font-size:.72rem;font-weight:800;line-height:1.45;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modal-thumbs.video-strip .vt i{color:var(--acc);font-style:normal;margin-inline-end:4px}
+  .vid-item{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+  .vid-item.is-first{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .vid-item img{width:64px;height:48px;object-fit:cover;flex:none;border-radius:6px;background:#262626;border:1px solid var(--line)}
+  .vid-item .vt{flex:1 1 200px;min-width:0}
+  .vid-item .vt b{display:block;line-height:1.5}
+  .vid-item .vt span{color:var(--muted);font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vid-item .vt .vid-titles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  @media(max-width:640px){ .vid-item .vt .vid-titles{grid-template-columns:1fr} }
+  .vid-add{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .vid-add .wide{grid-column:1/-1}
+  @media(max-width:640px){ .vid-add{grid-template-columns:1fr} }
 
   /* Arabic (Thmanyah): solid-filled display type — no outline/stroke, no letter-spacing */
   [dir="rtl"] *{letter-spacing:0!important}
@@ -1127,6 +1145,61 @@ function cleanGallery(g){
   });
   return out;
 }
+/* Video album: a video item may carry videos:[{url, ar, en, thumb?}, ...]
+   — similar videos grouped as one album, exactly like a campaign's
+   gallery[] of images. videoUrl stays the first/cover video (it is what
+   the card plays first and what old content has), and videos[0] mirrors
+   it. Absent/single = the old single-video behaviour, untouched. */
+var VIDEOS_MAX = 40;
+function cleanVideoUrl(u){
+  u = String(u || "").trim();
+  if (!u || u.length > 2048 || /^(data:|javascript:|blob:)/i.test(u)) return "";
+  if (/^https?:\/\//i.test(u) || /^[\w-]{20,}$/.test(u)) return u;
+  return "";
+}
+function cleanVideos(v){
+  if (!Array.isArray(v)) return [];
+  var out = [];
+  v.forEach(function(e){
+    if (out.length >= VIDEOS_MAX) return;
+    if (typeof e === "string") e = { url: e };
+    if (!e || typeof e !== "object") return;
+    var url = cleanVideoUrl(e.url);
+    if (!url) return;
+    var entry = { url: url,
+      ar: String(e.ar || "").trim().slice(0, 200),
+      en: String(e.en || "").trim().slice(0, 200) };
+    var thumb = String(e.thumb || "").trim();
+    if (thumb && thumb.length <= 2048 && !/^(data:|javascript:|blob:)/i.test(thumb) &&
+        (/^https?:\/\//i.test(thumb) || /^assets\//.test(thumb)))
+      entry.thumb = thumb;
+    out.push(entry);
+  });
+  return out;
+}
+/* Reconcile videos[] with videoUrl (the cover): if the cover is already
+   in the list it moves to the front; if the list holds only the extra
+   videos, the cover is prepended — either shape reads as one album
+   whose first video is videoUrl, and nothing is dropped. */
+function normalizeVideos(w, videoUrl){
+  var list = cleanVideos(w && w.videos);
+  if (!list.length || !videoUrl) return list;
+  var idx = -1;
+  list.forEach(function(e, i){ if (idx < 0 && e.url === videoUrl) idx = i; });
+  if (idx > 0) list.unshift(list.splice(idx, 1)[0]);
+  else if (idx < 0)
+    list.unshift({ url: videoUrl, ar: String((w && w.ar) || ""), en: String((w && w.en) || "") });
+  return list.slice(0, VIDEOS_MAX);
+}
+function videoCountLabel(n, forceAr){
+  if (forceAr || (typeof lang !== "undefined" && lang === "ar")){
+    if (n === 1) return "فيديو واحد";
+    if (n === 2) return "فيديوهين";
+    if (n >= 3 && n <= 10) return n + " فيديوهات";
+    return n + " فيديو";
+  }
+  return n + " video" + (n === 1 ? "" : "s");
+}
 function photoCountLabel(n, forceAr){
   if (forceAr || (typeof lang !== "undefined" && lang === "ar")){
     if (n === 1) return "صورة واحدة";
@@ -1149,12 +1222,15 @@ function normalizeItem(w, i){
   var base = /^data:/i.test(img) ? ""
     : slugOf(img.split("/").pop().replace(/\.[a-z0-9]+$/i, ""));
   var id = w.uid || (published && w.id ? w.id : (base || (w.cat || "work") + "-" + (i + 1)));
+  var firstAlbumVideo = cleanVideos(w.videos)[0];
+  var videoUrl = w.videoUrl || (!published && w.id ? DRIVE + "/file/d/" + w.id + "/view" : "") ||
+    (firstAlbumVideo ? firstAlbumVideo.url : "");
   return {
     id: id,
     cat: w.cat || "images",
     type: w.type || (w.cat === "images" ? "image" : "video"),
     img: img,
-    videoUrl: w.videoUrl || (!published && w.id ? DRIVE + "/file/d/" + w.id + "/view" : ""),
+    videoUrl: videoUrl,
     en: w.en || "", ar: w.ar || "",
     featured: w.featured !== undefined ? !!w.featured : FEATURED_IMGS.indexOf(id) !== -1,
     featuredOrder: w.featuredOrder !== undefined ? w.featuredOrder
@@ -1164,7 +1240,8 @@ function normalizeItem(w, i){
        content.json; when true the owner's image (or its deliberate
        removal) always wins over the embedded built-in copy. */
     customImage: !!w.customImage,
-    gallery: cleanGallery(w.gallery)
+    gallery: cleanGallery(w.gallery),
+    videos: normalizeVideos(w, videoUrl)
   };
 }
 function cleanAuth(a){
@@ -1271,6 +1348,15 @@ function galleryBaseline(work){
   (work || []).forEach(function(w){ out[w.id] = JSON.stringify(cleanGallery(w.gallery)); });
   return out;
 }
+/* Same baseline for video albums: a publish whose albums still match it
+   sends videosChanged:false, and the server then preserves the newest
+   published albums instead of letting a stale panel wipe them. */
+var CURRENT_VIDEOS = {};
+function videosBaseline(work){
+  var out = {};
+  (work || []).forEach(function(w){ out[w.id] = JSON.stringify(normalizeVideos(w, w.videoUrl || "")); });
+  return out;
+}
 function normalizeData(d){
   d = d || {};
   return {
@@ -1349,6 +1435,27 @@ function campaignImages(w){
   return out;
 }
 function hasGallery(w){ return !!(w && w.type === "image" && cleanGallery(w.gallery).length); }
+/* The video album's flip sequence: [cover video, ...rest], or just the
+   single video when the item has no album. Flipping stays INSIDE this
+   album, never from one work to the next. */
+function albumVideos(w){
+  if (!w || w.type !== "video") return [];
+  var list = normalizeVideos(w, w.videoUrl || "");
+  if (list.length) return list;
+  return w.videoUrl ? [{ url: w.videoUrl, ar: w.ar || "", en: w.en || "" }] : [];
+}
+function hasVideoAlbum(w){ return albumVideos(w).length > 1; }
+function videoEntryTitle(entry, w){
+  return (entry && (entry[lang] || entry.ar || entry.en)) || (w && w[lang]) || "";
+}
+function videoEntryThumb(entry, w, isFirst){
+  if (entry && entry.thumb) return resolveGallerySrc(entry.thumb);
+  var yt = youtubeId(entry && entry.url);
+  if (yt) return youtubeThumb(yt);
+  if (entry && /drive\.google\.com\//.test(entry.url)) return imgSrc(entry.url);
+  if (isFirst && w) return thumbSrc(w);
+  return IMG_PLACEHOLDER;
+}
 /* data-fallback attribute carrying the embedded copy, for the global
    img error handler below. esc() is declared later and hoisted. */
 function imgFallbackAttr(w){
@@ -1413,6 +1520,7 @@ function applyContent(data){
   merged.adminAuth = cleanAuth(data && data.adminAuth);
   ADMIN_AUTH = merged.adminAuth;
   CURRENT_GALLERIES = galleryBaseline(merged.work);
+  CURRENT_VIDEOS = videosBaseline(merged.work);
   WORK = merged.work; T = merged.texts; CONTACT = merged.contact;
   applyContactLinks();
   return merged;
@@ -1601,8 +1709,10 @@ function buildRail(cat, items){
     card.style.setProperty("--i", Math.min(i, 9));
     observeReveal(card);
     var galTotal = hasGallery(w) ? campaignImages(w).length : 0;
+    var vidTotal = hasVideoAlbum(w) ? albumVideos(w).length : 0;
     card.setAttribute("aria-label", (w.type === "video" ? T[lang].play : T[lang].view) + w[lang] +
-      (galTotal > 1 ? " — " + photoCountLabel(galTotal) : ""));
+      (galTotal > 1 ? " — " + photoCountLabel(galTotal) : "") +
+      (vidTotal > 1 ? " — " + videoCountLabel(vidTotal) : ""));
     var pos = w.type === "image" ? ' style="object-position:' + POS[i % 4] + '"' : "";
     card.innerHTML =
       '<span class="thumb"><img loading="' + (i < 6 ? "eager" : "lazy") + '" decoding="async" src="' + thumbSrc(w) + '"' + imgFallbackAttr(w) + pos + ' alt="' + w[lang] + " — " + T[lang].tags[w.cat] + '" />' +
@@ -1612,6 +1722,9 @@ function buildRail(cat, items){
       (galTotal > 1
         ? '<span class="stack-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8 12 13 3 8Z"/><path d="M3 13l9 5 9-5"/></svg>' +
           photoCountLabel(galTotal) + "</span>" : "") +
+      (vidTotal > 1
+        ? '<span class="stack-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8 12 13 3 8Z"/><path d="M3 13l9 5 9-5"/></svg>' +
+          videoCountLabel(vidTotal) + "</span>" : "") +
       "</span>" +
       '<span class="meta"><b>' + w[lang] + '</b><span class="go">' + (lang === "ar" ? "↖" : "↗") + "</span></span>";
     card.addEventListener("click", function(){ openModal(w, items, i); });
@@ -1792,7 +1905,11 @@ var modal = document.getElementById("modal"),
     modalList = [], modalIdx = 0,
     /* Campaign mode: flipping stays INSIDE one campaign's images
        [cover, ...gallery] instead of moving campaign to campaign. */
-    modalCampaign = null; /* { work, images:[src...], idx } */
+    modalCampaign = null, /* { work, images:[src...], idx } */
+    /* Video album mode: same idea for grouped videos — flipping stays
+       INSIDE this album's videos only. */
+    modalVideoAlbum = null, /* { work, videos:[entry...], idx } */
+    modalSwipeAt = 0; /* last swipe time, so its click never hits play */
 
 function modalNavPaint(total, idx){
   modal.classList.toggle("has-nav", total > 1);
@@ -1821,6 +1938,8 @@ function openCampaign(w){
   var images = campaignImages(w);
   if (images.length < 2) return false;
   modalCampaign = { work: w, images: images, idx: 0 };
+  modalVideoAlbum = null;
+  modalThumbs.className = "modal-thumbs";
   modalList = []; modalIdx = 0;
   modalBox.classList.add("wide");
   modalTitle.textContent = w[lang];
@@ -1845,12 +1964,87 @@ function openCampaign(w){
   document.body.style.overflow = "hidden";
   return true;
 }
+/* One video in the modal frame. YouTube always starts as the lite
+   facade (nothing loads from YouTube until play is tapped); inside an
+   album Drive/Vimeo get a facade too, so swiping flips instead of
+   fighting a cross-origin iframe. Replacing the frame stops whatever
+   was playing before. */
+function renderVideoPlayer(url, title, thumb, facadeAll){
+  var v = videoEmbed({ videoUrl: url });
+  modalBox.classList.remove("wide");
+  var facade = v.kind === "youtube" || (facadeAll && (v.kind === "drive" || v.kind === "vimeo"));
+  if (facade){
+    var note = v.kind === "youtube" ? (lang === "ar" ? "تشغيل من YouTube" : "Play from YouTube")
+      : v.kind === "vimeo" ? (lang === "ar" ? "تشغيل من Vimeo" : "Play from Vimeo")
+      : (lang === "ar" ? "تشغيل الفيديو" : "Play video");
+    modalFrame.innerHTML = '<button type="button" class="yt-facade" id="ytFacade" aria-label="' +
+      esc(T[lang].play + title) + '"><img src="' + esc(thumb || IMG_PLACEHOLDER) + '" alt="" decoding="async" draggable="false" />' +
+      '<span class="yt-play"><i>▶</i></span>' +
+      '<span class="yt-note">' + note + "</span></button>";
+    document.getElementById("ytFacade").addEventListener("click", function(){
+      if (Date.now() - modalSwipeAt < 350) return; /* that tap was a swipe */
+      modalFrame.innerHTML = '<iframe src="' + v.embed + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="' + esc(title) + '"></iframe>';
+    });
+  } else {
+    modalFrame.innerHTML = '<iframe src="' + v.embed + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(title) + '"></iframe>';
+  }
+  modalOpen.href = v.open;
+  modalOpen.textContent = v.kind === "youtube"
+    ? (lang === "ar" ? "افتح في YouTube ↗" : "Open on YouTube ↗")
+    : v.kind === "vimeo"
+      ? (lang === "ar" ? "افتح في Vimeo ↗" : "Open on Vimeo ↗") : T[lang].openDrive;
+}
+function renderVideoAlbum(){
+  var a = modalVideoAlbum; if (!a) return;
+  var entry = a.videos[a.idx];
+  var title = videoEntryTitle(entry, a.work);
+  modalTitle.textContent = title;
+  renderVideoPlayer(entry.url, title, videoEntryThumb(entry, a.work, a.idx === 0), true);
+  modalNavPaint(a.videos.length, a.idx);
+  modalThumbs.querySelectorAll("button").forEach(function(b, i){
+    b.setAttribute("aria-current", i === a.idx ? "true" : "false");
+    if (i === a.idx && b.scrollIntoView)
+      b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+  });
+}
+function openVideoAlbum(w){
+  var videos = albumVideos(w);
+  if (videos.length < 2) return false;
+  modalVideoAlbum = { work: w, videos: videos, idx: 0 };
+  modalCampaign = null;
+  modalList = []; modalIdx = 0;
+  modalClose.textContent = T[lang].close;
+  modalThumbs.hidden = false;
+  modalThumbs.className = "modal-thumbs video-strip";
+  modalThumbs.innerHTML = videos.map(function(entry, i){
+    var title = videoEntryTitle(entry, w);
+    return '<button type="button" data-vid-i="' + i + '" aria-current="' + (i === 0) +
+      '" aria-label="' + esc(title) + " " + (i + 1) + " / " + videos.length + '">' +
+      '<img src="' + esc(videoEntryThumb(entry, w, i === 0)) + '" alt="" loading="lazy" decoding="async" draggable="false" />' +
+      '<span class="vt"><i>▶</i>' + esc(title) + "</span></button>";
+  }).join("");
+  modalThumbs.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (!modalVideoAlbum) return;
+      modalVideoAlbum.idx = +b.dataset.vidI;
+      renderVideoAlbum();
+    });
+  });
+  renderVideoAlbum();
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  return true;
+}
 function openModal(w, list, idx){
   if (window.__anwerTrackItem) window.__anwerTrackItem(w);
   /* A campaign with gallery images opens inside itself. */
   if (hasGallery(w) && openCampaign(w)) return;
+  /* A video album opens inside itself, flipping its own videos only. */
+  if (hasVideoAlbum(w) && openVideoAlbum(w)) return;
   modalCampaign = null;
+  modalVideoAlbum = null;
   modalThumbs.hidden = true;
+  modalThumbs.className = "modal-thumbs";
   modalThumbs.innerHTML = "";
   modalList = (list && w.type === "image") ? list : [];
   modalIdx = typeof idx === "number" ? idx : 0;
@@ -1858,24 +2052,7 @@ function openModal(w, list, idx){
   modalTitle.textContent = w[lang];
   modalClose.textContent = T[lang].close;
   if (w.type === "video"){
-    var v = videoEmbed(w);
-    modalBox.classList.remove("wide");
-    if (v.kind === "youtube"){
-      /* Lite facade: nothing loads from YouTube until the visitor taps play. */
-      modalFrame.innerHTML = '<button type="button" class="yt-facade" id="ytFacade" aria-label="' +
-        T[lang].play + w[lang] + '"><img src="' + thumbSrc(w) + '"' + imgFallbackAttr(w) + ' alt="" decoding="async" />' +
-        '<span class="yt-play"><i>▶</i></span>' +
-        '<span class="yt-note">' + (lang === "ar" ? "تشغيل من YouTube" : "Play from YouTube") + "</span></button>";
-      document.getElementById("ytFacade").addEventListener("click", function(){
-        modalFrame.innerHTML = '<iframe src="' + v.embed + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="' + w[lang] + '"></iframe>';
-      });
-      modalOpen.textContent = lang === "ar" ? "افتح في YouTube ↗" : "Open on YouTube ↗";
-    } else {
-      modalFrame.innerHTML = '<iframe src="' + v.embed + '" allow="autoplay; fullscreen" allowfullscreen title="' + w[lang] + '"></iframe>';
-      modalOpen.textContent = v.kind === "vimeo"
-        ? (lang === "ar" ? "افتح في Vimeo ↗" : "Open on Vimeo ↗") : T[lang].openDrive;
-    }
-    modalOpen.href = v.open;
+    renderVideoPlayer(w.videoUrl, w[lang], thumbSrc(w), false);
   } else {
     modalBox.classList.add("wide");
     modalFrame.innerHTML = '<img src="' + resolveImg(w) + '"' + imgFallbackAttr(w) + ' alt="' + w[lang] + '" draggable="false" />';
@@ -1887,13 +2064,22 @@ function openModal(w, list, idx){
 }
 function closeModal(){
   modal.classList.remove("open");
-  modalFrame.innerHTML = "";
+  modalFrame.innerHTML = ""; /* removing the iframe stops playback */
   modalThumbs.hidden = true;
+  modalThumbs.className = "modal-thumbs";
   modalThumbs.innerHTML = "";
   modalCampaign = null;
+  modalVideoAlbum = null;
   document.body.style.overflow = "";
 }
 function stepModal(dir){
+  if (modalVideoAlbum){
+    var nv = modalVideoAlbum.videos.length;
+    if (nv < 2) return;
+    modalVideoAlbum.idx = (modalVideoAlbum.idx + dir + nv) % nv;
+    renderVideoAlbum(); /* frame is replaced, previous video stops */
+    return;
+  }
   if (modalCampaign){
     var n = modalCampaign.images.length;
     if (n < 2) return;
@@ -1920,14 +2106,15 @@ document.addEventListener("keydown", function(e){
 (function(){
   var startX = null, startY = null;
   modalFrame.addEventListener("pointerdown", function(e){
-    if (!modalCampaign) return;
+    if (!modalCampaign && !modalVideoAlbum) return;
     startX = e.clientX; startY = e.clientY;
   });
   modalFrame.addEventListener("pointerup", function(e){
-    if (!modalCampaign || startX === null) return;
+    if ((!modalCampaign && !modalVideoAlbum) || startX === null) return;
     var dx = e.clientX - startX, dy = e.clientY - startY;
     startX = startY = null;
     if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    modalSwipeAt = Date.now();
     var next = lang === "ar" ? dx > 0 : dx < 0;
     stepModal(next ? 1 : -1);
   });
@@ -2046,6 +2233,7 @@ var adminData = null, adminDirty = false, adminFilter = "all",
 var adminContentSha = null, adminDeletedIds = {}, adminPublishing = false;
 var adminUploadsPending = 0, adminFetchArmed = false, adminUploadMsg = null;
 var adminGalleryMsg = null, adminConfirmGalleryDelete = null;
+var adminVideoMsg = null, adminConfirmVideoDelete = null;
 var adminPanel = document.getElementById("adminPanel"),
     adminBody = document.getElementById("adminBody");
 
@@ -2096,6 +2284,12 @@ function publishableData(data){
     if (!w.customImage) delete w.customImage;
     w.gallery = cleanGallery(w.gallery);
     if (!w.gallery.length) delete w.gallery;
+    /* Video album: only a real album (>1) is written; a single video
+       stays exactly the old shape (videoUrl only). videoUrl always
+       mirrors the album's first video. */
+    w.videos = normalizeVideos(w, w.videoUrl || "");
+    if (w.videos.length > 1) w.videoUrl = w.videos[0].url;
+    else delete w.videos;
   });
   return out;
 }
@@ -2396,7 +2590,7 @@ function enterAdmin(){
   var keepEdits = !!(adminData && adminDirty);
   if (!keepEdits){
     adminData = fullData(RAW_CONTENT || EMBEDDED);
-    adminDeletedIds = {}; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null;
+    adminDeletedIds = {}; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null; adminVideoMsg = null; adminConfirmVideoDelete = null;
     themeOnlyDirty = false; themePublishArmed = false;
     applyTheme(adminData.theme);
     hideThemeBar();
@@ -2413,7 +2607,7 @@ function logoutAdmin(){
   setUnlocked(null); clearCreds(); tokenMode = false; serverState = "unknown";
   applyTheme(CURRENT_THEME); hideThemeBar();
   themeOnlyDirty = false; themePublishArmed = false;
-  adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null; setDirty(false);
+  adminData = null; adminEditing = null; adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null; adminVideoMsg = null; adminConfirmVideoDelete = null; setDirty(false);
   adminStatus("");
   renderLogin();
 }
@@ -2798,7 +2992,7 @@ function renderAdmin(){
     '<div class="a-row"><button class="a-btn small solid" id="adminChangePass" type="button">تغيير ونشر</button></div></section>' +
 
     '<section class="admin-sec"><h3>الأعمال</h3>' +
-    '<p class="sub">رتّب بالأسهم، علّم على 3 صور بالنجمة عشان يبقوا في البانر، واخفي أي عمل من غير ما تحذفه. <b>الفيديوهات مش بتترفع على الموقع</b>: ارفع الفيديو على YouTube والصق رابطه هنا، وهيشتغل جوه الموقع من يوتيوب من غير ما يتقّل الصفحة. اللي بيترفع فعلاً هو الصور بس، وبتتصغّر وتتضغط تلقائياً قبل الرفع عشان الموقع يفضل خفيف.</p>' +
+    '<p class="sub">رتّب بالأسهم، علّم على 3 صور بالنجمة عشان يبقوا في البانر، واخفي أي عمل من غير ما تحذفه. <b>الفيديوهات مش بتترفع على الموقع</b>: ارفع الفيديو على YouTube والصق رابطه هنا، وهيشتغل جوه الموقع من يوتيوب من غير ما يتقّل الصفحة، وتقدر تجمّع فيديوهات شبه بعض في ألبوم واحد من «🎬 فيديوهات الألبوم» جوه تعديل أي فيديو زي ألبومات صور الحملات. اللي بيترفع فعلاً هو الصور بس، وبتتصغّر وتتضغط تلقائياً قبل الرفع عشان الموقع يفضل خفيف.</p>' +
     '<div class="a-row" style="margin-bottom:16px"><button class="a-btn small solid" id="adminAddWork" type="button">+ إضافة عمل جديد</button></div>' +
     '<div class="a-filter" id="adminWorkFilter"></div><div id="adminWorkList"></div></section>' +
 
@@ -3008,9 +3202,10 @@ function fetchLatest(){
     if (remote.rawAuth) ADMIN_AUTH = remote.rawAuth;
     else if (adminData.adminAuth) ADMIN_AUTH = adminData.adminAuth;
     adminEditing = null; adminConfirmDelete = null; adminDeletedIds = {};
-    adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null;
+    adminPreview = {}; adminUploadMsg = null; adminGalleryMsg = null; adminConfirmGalleryDelete = null; adminVideoMsg = null; adminConfirmVideoDelete = null;
     CURRENT_THEME = cleanTheme(adminData.theme);
     CURRENT_GALLERIES = galleryBaseline(adminData.work);
+    CURRENT_VIDEOS = videosBaseline(adminData.work);
     applyTheme(CURRENT_THEME); hideThemeBar();
     themeOnlyDirty = false; themePublishArmed = false;
     setDirty(false); renderAdmin();
@@ -3048,6 +3243,7 @@ function renderWorkList(){
       '<div class="tt"><b>' + esc(w.ar || w.en || "بدون عنوان") +
       (w.featured ? '<span class="a-badge">★ البانر</span>' : "") +
       (hasGallery(w) ? '<span class="a-badge">🖼 ' + photoCountLabel(campaignImages(w).length, true) + "</span>" : "") +
+      (hasVideoAlbum(w) ? '<span class="a-badge">🎬 ' + videoCountLabel(albumVideos(w).length, true) + "</span>" : "") +
       (w.visible ? "" : '<span class="a-badge dim">مخفي</span>') + "</b>" +
       "<span>" + esc(w.en) + " · " + catLabel(w.cat) + (w.type === "video" ? " · فيديو" + (srcLabel ? " · " + srcLabel : "") : " · صورة") + "</span></div>" +
       '<div class="a-row">' +
@@ -3179,6 +3375,134 @@ function galleryAction(act, id, i){
   setGalleryMsg(id, "اتغيّر ترتيب صور الحملة. دوس «حفظ ونشر صور الحملة» عشان يظهر في الموقع.", "ok");
 }
 
+/* ---- فيديوهات الألبوم: grouped videos inside one work item ----
+   The first video is the cover (videoUrl above, what the card shows);
+   the rest flip inside the album only, like campaign images. Adding a
+   second video turns the item into an album; back down to one video
+   and it publishes as a plain single video again. */
+function syncVideoAlbum(w, entries){
+  w.videos = cleanVideos(entries);
+  if (w.videos.length) w.videoUrl = w.videos[0].url;
+  /* Card thumbnail follows the first video when it was auto-derived
+     (empty or a YouTube thumbnail); an owner-chosen image stays. */
+  var yt = youtubeId(w.videoUrl);
+  if (yt && (!w.img || /img\.youtube\.com\//.test(w.img))) w.img = youtubeThumb(yt);
+  else if (!yt && /img\.youtube\.com\//.test(w.img || "")) w.img = "";
+}
+function videosHtml(w){
+  if (w.type !== "video") return "";
+  var entries = albumVideos(w);
+  var rows = entries.map(function(entry, i){
+    var key = w.id + ":" + i;
+    var title = entry.ar || entry.en || w.ar || "فيديو " + (i + 1);
+    return '<div class="vid-item' + (i === 0 ? " is-first" : "") + '">' +
+      '<img src="' + esc(videoEntryThumb(entry, w, i === 0)) + '" alt="" loading="lazy" decoding="async" />' +
+      '<div class="vt"><b>' + (i === 0 ? "★ الأول — بيظهر على الكارت · " : "") + esc(title) + "</b>" +
+      '<span dir="ltr" style="text-align:end">' + esc(entry.url) + "</span>" +
+      '<div class="vid-titles">' +
+      '<input type="text" aria-label="عنوان الفيديو بالعربي" placeholder="العنوان بالعربي" data-vid-field="ar" data-id="' + esc(w.id) + '" data-i="' + i + '" value="' + esc(entry.ar) + '" />' +
+      '<input type="text" aria-label="عنوان الفيديو بالإنجليزي" placeholder="Title in English" dir="ltr" data-vid-field="en" data-id="' + esc(w.id) + '" data-i="' + i + '" value="' + esc(entry.en) + '" />' +
+      "</div></div>" +
+      '<div class="a-row">' +
+      (i === 0
+        ? '<button class="a-btn small" type="button" disabled>★ ده الأول</button>'
+        : '<button class="a-btn small" type="button" data-vid-act="first" data-id="' + esc(w.id) + '" data-i="' + i + '">★ خلّيه الأول</button>') +
+      '<button class="a-btn small" type="button" data-vid-act="earlier" data-id="' + esc(w.id) + '" data-i="' + i + '" aria-label="تقديم الفيديو">تقديم ↑</button>' +
+      '<button class="a-btn small" type="button" data-vid-act="later" data-id="' + esc(w.id) + '" data-i="' + i + '" aria-label="تأخير الفيديو">تأخير ↓</button>' +
+      '<button class="a-btn small danger" type="button" data-vid-act="delete" data-id="' + esc(w.id) + '" data-i="' + i + '">' +
+        (adminConfirmVideoDelete === key ? "متأكد؟ احذف" : "حذف") + "</button>" +
+      "</div></div>";
+  }).join("");
+  return '<div class="gal-box" id="adminVideos">' +
+    "<h4>🎬 فيديوهات الألبوم" + (entries.length > 1 ? " — " + videoCountLabel(entries.length, true) : "") + "</h4>" +
+    '<p class="sub">فيديوهات شبه بعض في ألبوم واحد زي صور الحملات: الأول هو اللي بيظهر على الكارت، والزائر لما يدوس عليه هيقلّب بين فيديوهات الألبوم دي بس. ' +
+    "الصق رابط YouTube أو Drive لكل فيديو مع عنوانه، ورتّب بتقديم/تأخير، وأي فيديو تقدر تخلّيه هو الأول.</p>" +
+    (rows || '<p class="a-status">لسه مفيش فيديو — الصق أول رابط من تحت أو في خانة رابط يوتيوب فوق.</p>') +
+    '<div class="vid-add">' +
+    '<label class="a-field wide"><span>رابط فيديو جديد للألبوم <small>YouTube (watch أو shorts أو youtu.be) أو Google Drive أو Vimeo</small></span>' +
+    '<input type="url" dir="ltr" id="videoAlbumUrl" aria-label="رابط فيديو جديد للألبوم" placeholder="https://youtube.com/shorts/…" /></label>' +
+    '<label class="a-field"><span>عنوانه بالعربي</span>' +
+    '<input type="text" id="videoAlbumAr" aria-label="عنوان الفيديو الجديد بالعربي" placeholder="مثال: ابتسامة هوليود" /></label>' +
+    '<label class="a-field"><span>عنوانه بالإنجليزي</span>' +
+    '<input type="text" dir="ltr" id="videoAlbumEn" aria-label="عنوان الفيديو الجديد بالإنجليزي" placeholder="e.g. Hollywood Smile" /></label>' +
+    "</div>" +
+    '<div class="a-row"><button class="a-btn small" type="button" data-vid-act="add" data-id="' + esc(w.id) + '">+ ضيف الفيديو للألبوم</button></div>' +
+    '<p class="a-status' + (adminVideoMsg && adminVideoMsg.id === w.id && adminVideoMsg.kind ? " " + adminVideoMsg.kind : "") +
+      '" id="adminVideoStatus" aria-live="polite">' +
+      (adminVideoMsg && adminVideoMsg.id === w.id ? esc(adminVideoMsg.msg) : "") + "</p>" +
+    '<div class="a-row"><button class="a-btn small solid" type="button" data-act="savepub" data-id="' + esc(w.id) + '">💾 حفظ ونشر فيديوهات الألبوم</button></div>' +
+    "</div>";
+}
+function setVideoMsg(id, msg, kind){
+  adminVideoMsg = msg ? { id: id, msg: msg, kind: kind || "" } : null;
+  var el = document.getElementById("adminVideoStatus");
+  if (el){ el.textContent = msg || ""; el.className = "a-status" + (kind ? " " + kind : ""); }
+  adminStatus(msg, kind);
+}
+function videoAlbumAction(act, id, i){
+  var w = findItem(id); if (!w) return;
+  var entries = albumVideos(w);
+  if (act === "add"){
+    var urlInp = document.getElementById("videoAlbumUrl");
+    var arInp = document.getElementById("videoAlbumAr");
+    var enInp = document.getElementById("videoAlbumEn");
+    var url = urlInp ? urlInp.value.trim() : "";
+    if (!url){ setVideoMsg(id, "الصق رابط الفيديو الأول.", "err"); return; }
+    var kind = videoEmbed({ videoUrl: url }).kind;
+    if (kind === "other" || !cleanVideoUrl(url)){
+      setVideoMsg(id, "الرابط ده مش متعرّف عليه — الصق رابط YouTube أو Google Drive أو Vimeo.", "err"); return;
+    }
+    if (entries.some(function(e){ return e.url === url; })){
+      setVideoMsg(id, "الفيديو ده موجود في الألبوم أصلاً.", "err"); return;
+    }
+    if (entries.length >= VIDEOS_MAX){
+      setVideoMsg(id, "الألبوم وصل للحد الأقصى (" + VIDEOS_MAX + " فيديو). احذف فيديو الأول.", "err"); return;
+    }
+    var n = entries.length + 1;
+    entries.push({ url: url,
+      ar: (arInp && arInp.value.trim()) || ((w.ar || "فيديو") + " " + n),
+      en: (enInp && enInp.value.trim()) || ((w.en || "Video") + " " + n) });
+    adminConfirmVideoDelete = null;
+    syncVideoAlbum(w, entries);
+    setDirty(true); renderWorkList();
+    setVideoMsg(id, "اتضاف الفيديو للألبوم (" + videoCountLabel(entries.length, true) +
+      "). دوس «حفظ ونشر فيديوهات الألبوم» عشان يظهر في الموقع.", "ok");
+    return;
+  }
+  if (i < 0 || i >= entries.length) return;
+  if (act === "delete"){
+    if (entries.length < 2){
+      setVideoMsg(id, "ده آخر فيديو في العمل — غيّر رابطه من خانة رابط يوتيوب فوق، أو احذف العمل كله.", "err"); return;
+    }
+    var key = id + ":" + i;
+    if (adminConfirmVideoDelete !== key){
+      adminConfirmVideoDelete = key; renderWorkList();
+      setVideoMsg(id, "دوس «متأكد؟ احذف» على الفيديو نفسه عشان يتحذف من الألبوم.", "err");
+      return;
+    }
+    entries.splice(i, 1);
+    adminConfirmVideoDelete = null;
+    syncVideoAlbum(w, entries);
+    setDirty(true); renderWorkList();
+    setVideoMsg(id, "اتحذف الفيديو من الألبوم (" + videoCountLabel(entries.length, true) +
+      "). دوس «حفظ ونشر فيديوهات الألبوم» عشان الحذف يظهر في الموقع.", "ok");
+    return;
+  }
+  adminConfirmVideoDelete = null;
+  if (act === "earlier" && i > 0){
+    var t = entries[i - 1]; entries[i - 1] = entries[i]; entries[i] = t;
+  } else if (act === "later" && i < entries.length - 1){
+    var t2 = entries[i + 1]; entries[i + 1] = entries[i]; entries[i] = t2;
+  } else if (act === "first" && i > 0){
+    entries.unshift(entries.splice(i, 1)[0]);
+  } else return;
+  syncVideoAlbum(w, entries);
+  setDirty(true); renderWorkList();
+  setVideoMsg(id, act === "first"
+    ? "بقى ده أول فيديو في الألبوم وهو اللي هيظهر على الكارت. دوس «حفظ ونشر فيديوهات الألبوم»."
+    : "اتغيّر ترتيب فيديوهات الألبوم. دوس «حفظ ونشر فيديوهات الألبوم» عشان يظهر في الموقع.", "ok");
+}
+
 function editorHtml(w){
   var thumb = adminPreview[w.id] || thumbSrc(w);
   function field(label, name, value, dir, hint){
@@ -3210,6 +3534,7 @@ function editorHtml(w){
       : "") +
     galleryHtml(w) +
     field("رابط يوتيوب (YouTube)", "videoUrl", w.videoUrl, "ltr", "ارفع الفيديو على يوتيوب والصق رابطه هنا (watch أو youtu.be أو shorts) وهيشتغل جوه الموقع. روابط Drive وVimeo القديمة لسه شغالة لحد ما تبدّلها") +
+    videosHtml(w) +
     '<div class="a-row"><button class="a-btn small solid" type="button" data-act="savepub" data-id="' + esc(w.id) + '">💾 حفظ ونشر التعديلات</button>' +
     (w.customImage && builtinFor(w)
       ? '<button class="a-btn small" type="button" data-act="resetimg" data-id="' + esc(w.id) + '">رجوع للصورة الأصلية</button>' : "") +
@@ -3235,6 +3560,13 @@ function bindEditor(list){
       }
       if (inp.dataset.field === "cat" && w.cat !== "images") w.featured = false;
       if (inp.dataset.field === "videoUrl"){
+        /* The cover field and the album's first video are one thing:
+           editing the field rewrites videos[0] in place. */
+        var album = cleanVideos(w.videos);
+        if (album.length > 1 && inp.value.trim()){
+          album[0].url = inp.value.trim();
+          w.videos = album;
+        }
         var yt = youtubeId(inp.value);
         if (yt){
           w.type = "video";
@@ -3257,6 +3589,30 @@ function bindEditor(list){
     inp.addEventListener("change", function(){
       if (inp.files && inp.files[0]) uploadImage(inp.files[0], findItem(inp.dataset.upload));
     });
+  });
+  list.querySelectorAll("[data-vid-act]").forEach(function(b){
+    b.addEventListener("click", function(){
+      videoAlbumAction(b.dataset.vidAct, b.dataset.id, parseInt(b.dataset.i, 10));
+    });
+  });
+  list.querySelectorAll("[data-vid-field]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var w = findItem(inp.dataset.id); if (!w) return;
+      var entries = albumVideos(w);
+      var i = parseInt(inp.dataset.i, 10);
+      if (!entries[i]) return;
+      entries[i][inp.dataset.vidField] = inp.value.trim();
+      syncVideoAlbum(w, entries);
+      setDirty(true);
+      setVideoMsg(w.id, "اتعدّل عنوان الفيديو. دوس «حفظ ونشر فيديوهات الألبوم» عشان يظهر في الموقع.", "ok");
+    });
+  });
+  var vidUrl = list.querySelector("#videoAlbumUrl");
+  if (vidUrl) vidUrl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault();
+      var btn = list.querySelector('[data-vid-act="add"]');
+      if (btn) videoAlbumAction("add", btn.dataset.id, -1);
+    }
   });
   list.querySelectorAll("[data-gal-act]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -3344,7 +3700,7 @@ function addWorkItem(){
   var item = {
     id: "work-" + Date.now(), cat: cat, type: cat === "images" ? "image" : "video",
     img: "", videoUrl: "", en: "New work", ar: "عمل جديد",
-    featured: false, featuredOrder: 99, visible: true, customImage: false, gallery: []
+    featured: false, featuredOrder: 99, visible: true, customImage: false, gallery: [], videos: []
   };
   var last = -1;
   adminData.work.forEach(function(w, i){ if (w.cat === cat) last = i; });
@@ -3663,6 +4019,17 @@ function galleriesChanged(data){
    code) — same protection the palette gets from themeChanged. The
    owner's custom cover flag is preserved the same way when the cover
    itself did not change. */
+function videosChanged(data){
+  var now = videosBaseline(data && data.work);
+  var ids = {};
+  Object.keys(now).forEach(function(id){ ids[id] = true; });
+  Object.keys(CURRENT_VIDEOS).forEach(function(id){ ids[id] = true; });
+  return Object.keys(ids).some(function(id){
+    /* A deleted item's album going away is not an album edit. */
+    if (!(id in now)) return false;
+    return now[id] !== (CURRENT_VIDEOS[id] || "[]");
+  });
+}
 function preserveRemoteWorkFields(data, remote, opts){
   if (!remote || !Array.isArray(remote.work) || !data || !Array.isArray(data.work)) return;
   var byId = {};
@@ -3673,6 +4040,10 @@ function preserveRemoteWorkFields(data, remote, opts){
       w.gallery = cleanGallery(r.gallery);
     else
       w.gallery = cleanGallery(w.gallery);
+    if (!(opts && opts.videosChanged) && cleanVideos(r.videos).length > 1)
+      w.videos = normalizeVideos(r, r.videoUrl || w.videoUrl || "");
+    else
+      w.videos = normalizeVideos(w, w.videoUrl || "");
     if (w.customImage === undefined && r.customImage &&
         (w.img === r.img || (w.img && !isBuiltinImgPath(w.img))))
       w.customImage = true;
@@ -3689,6 +4060,7 @@ function publishContentWithRetry(data, token, opts){
       changeAuth: !!opts.keepLocalAuth,
       themeChanged: !!opts.themeChanged,
       galleryChanged: !!opts.galleryChanged,
+      videosChanged: !!opts.videosChanged,
       deletedIds: Object.keys(adminDeletedIds)
     }).then(function(res){
       if (res && res.sha) adminContentSha = res.sha;
@@ -3701,6 +4073,12 @@ function publishContentWithRetry(data, token, opts){
         data.work.forEach(function(w){
           if (Object.prototype.hasOwnProperty.call(res.galleries, w.id))
             w.gallery = cleanGallery(res.galleries[w.id]);
+        });
+      /* Same for video albums the server preserved. */
+      if (res && res.videos && Array.isArray(data.work))
+        data.work.forEach(function(w){
+          if (Object.prototype.hasOwnProperty.call(res.videos, w.id))
+            w.videos = normalizeVideos({ videos: res.videos[w.id], ar: w.ar, en: w.en }, w.videoUrl || "");
         });
       if (res && res.adminAuth && !opts.keepLocalAuth){
         data.adminAuth = cleanAuth(res.adminAuth) || data.adminAuth;
@@ -3814,9 +4192,12 @@ function publishAdmin(onDone, opts){
     /* A deliberately removed custom image (customImage + empty img)
        must be replaced before publishing — it never falls back to
        the old built-in image. */
+    var album = albumVideos(w);
     var imgOk = w.img || (!w.customImage && builtinFor(w)) ||
-      (w.type === "video" && youtubeId(w.videoUrl));
-    return !w.ar || !w.en || !imgOk || (w.type === "video" && !w.videoUrl);
+      (w.type === "video" && youtubeId(w.videoUrl)) ||
+      (album.length && youtubeId(album[0].url));
+    return !w.ar || !w.en || !imgOk ||
+      (w.type === "video" && !w.videoUrl && !album.length);
   });
   if (bad.length){
     adminStatus("فيه أعمال ناقصها عنوان أو صورة أو رابط فيديو: " +
@@ -3836,7 +4217,9 @@ function publishAdmin(onDone, opts){
     themeChanged: opts.themeChanged !== undefined ? !!opts.themeChanged
       : !themeEquals(adminData.theme, CURRENT_THEME),
     galleryChanged: opts.galleryChanged !== undefined ? !!opts.galleryChanged
-      : galleriesChanged(adminData)
+      : galleriesChanged(adminData),
+    videosChanged: opts.videosChanged !== undefined ? !!opts.videosChanged
+      : videosChanged(adminData)
   })
     .then(function(){
       RAW_CONTENT = clone(adminData);

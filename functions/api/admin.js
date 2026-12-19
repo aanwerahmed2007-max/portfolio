@@ -12,7 +12,9 @@
 // Request JSON: { user, password, proof, action, ... }
 //   action "ping":    verify credentials + server configured -> { ok, configured }
 //   action "fetch":   -> { ok, content, sha }  (latest content.json from GitHub)
-//   action "publish": { content, changeAuth?, deletedIds? } -> commits content.json
+//   action "publish": { content, changeAuth?, themeChanged?, deletedIds? }
+//                     -> commits content.json; the stored site palette
+//                        (content.theme) survives unless themeChanged
 //   action "upload":  { path, base64, message } -> commits one image file
 //   action "stats":   -> last-30-days analytics aggregates from the
 //                        ANALYTICS_KV binding (see functions/api/track.js);
@@ -131,6 +133,25 @@ function cleanAuth(a) {
   return out;
 }
 
+
+const THEME_DEFAULT = {
+  bg: "#262626", surface: "#303030", surface2: "#3a3a3a",
+  accent: "#c9a45c", accent2: "#ecd28f",
+  text: "#f6f3ec", muted: "#bcb6aa", border: "#f4f1ea",
+};
+function cleanTheme(t) {
+  if (!t || typeof t !== "object") return null;
+  const out = {};
+  for (const k of Object.keys(THEME_DEFAULT)) {
+    const m = String(t[k] || "").trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) { out[k] = THEME_DEFAULT[k]; continue; }
+    let h = m[1].toLowerCase();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    out[k] = "#" + h;
+  }
+  return out;
+}
+
 async function verifyCredentials(auth, user, password, proof) {
   if (!auth) return false;
   if (String(user || "").trim().toLowerCase() !== auth.user.toLowerCase()) return false;
@@ -173,6 +194,16 @@ async function publish(env, body) {
     } else if (remote.raw && cleanAuth(remote.raw.adminAuth)) {
       out.adminAuth = cleanAuth(remote.raw.adminAuth);
     }
+    // The published palette survives every publish that did not itself
+    // change colors (themeChanged) — a stale panel can never silently
+    // revert the site's colors. A first publish seeds the default theme.
+    if (body.themeChanged === true) {
+      out.theme = cleanTheme(out.theme) || { ...THEME_DEFAULT };
+    } else if (remote.raw && cleanTheme(remote.raw.theme)) {
+      out.theme = cleanTheme(remote.raw.theme);
+    } else {
+      out.theme = cleanTheme(out.theme) || { ...THEME_DEFAULT };
+    }
     // Keep work items published from elsewhere that this panel has not
     // seen (and did not deliberately delete).
     if (remote.raw && Array.isArray(remote.raw.work)) {
@@ -187,7 +218,7 @@ async function publish(env, body) {
     if (remote.sha) put.sha = remote.sha;
     const r = await gh(env, "/contents/content.json", { method: "PUT", body: put });
     if (r.ok)
-      return json({ ok: true, sha: (r.data.content && r.data.content.sha) || null, adminAuth: out.adminAuth || null });
+      return json({ ok: true, sha: (r.data.content && r.data.content.sha) || null, adminAuth: out.adminAuth || null, theme: out.theme });
     if (isConflict(r) && attempt < 3) { await delay(700 * attempt); continue; }
     return fail(502, "GitHub رفض النشر دلوقتي (خطأ " + r.status + "). حاول تاني بعد شوية، تعديلاتك لسه موجودة في اللوحة.");
   }

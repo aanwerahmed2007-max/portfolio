@@ -282,6 +282,94 @@
       "visible": true
     },
     {
+      "id": "yt-twenty-years",
+      "cat": "ai",
+      "type": "video",
+      "img": "https://i.ytimg.com/vi/GWUnHaCZDTA/hqdefault.jpg",
+      "videoUrl": "https://youtube.com/shorts/GWUnHaCZDTA",
+      "en": "Aaji 20 Years AI",
+      "ar": "عشرين عام عاجي بالذكاء الاصطناعي",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true,
+      "videos": [
+        {
+          "url": "https://youtube.com/shorts/GWUnHaCZDTA",
+          "ar": "عشرين عام من عاجي",
+          "en": "Aaji 20 Years",
+          "thumb": "https://i.ytimg.com/vi/GWUnHaCZDTA/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/cCCZ_7-BhDs",
+          "ar": "عشرين عام من الابتسامة",
+          "en": "20 Years of Smiles",
+          "thumb": "https://i.ytimg.com/vi/cCCZ_7-BhDs/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/5RkjvIegB60",
+          "ar": "احتفال عشرين عام",
+          "en": "20th Anniversary Celebration",
+          "thumb": "https://i.ytimg.com/vi/5RkjvIegB60/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/c0F357_NyBU",
+          "ar": "رحلة عشرين عام",
+          "en": "20-Year Journey",
+          "thumb": "https://i.ytimg.com/vi/c0F357_NyBU/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/3YCuOtDfSD4",
+          "ar": "عشرين عام من الثقة",
+          "en": "20 Years of Trust",
+          "thumb": "https://i.ytimg.com/vi/3YCuOtDfSD4/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/QgmsCgvySg4",
+          "ar": "عشرين عام من العناية",
+          "en": "20 Years of Care",
+          "thumb": "https://i.ytimg.com/vi/QgmsCgvySg4/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/iOfQPsXGpTE",
+          "ar": "عشرين عام من الإنجاز",
+          "en": "20 Years of Achievement",
+          "thumb": "https://i.ytimg.com/vi/iOfQPsXGpTE/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/820g8MUz3pI",
+          "ar": "عروض العشرين عام",
+          "en": "20th Anniversary Offers",
+          "thumb": "https://i.ytimg.com/vi/820g8MUz3pI/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/5klOrwb-AZQ",
+          "ar": "خليها تطمنك",
+          "en": "Let It Reassure You",
+          "thumb": "https://i.ytimg.com/vi/5klOrwb-AZQ/hqdefault.jpg"
+        }
+      ]
+    },
+    {
+      "id": "yt-national-day",
+      "cat": "ai",
+      "type": "video",
+      "img": "https://i.ytimg.com/vi/vYEFjziSoy8/hqdefault.jpg",
+      "videoUrl": "https://youtube.com/shorts/vYEFjziSoy8",
+      "en": "Saudi National Day AI",
+      "ar": "اليوم الوطني بالذكاء الاصطناعي",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true,
+      "videos": [
+        {
+          "url": "https://youtube.com/shorts/vYEFjziSoy8",
+          "ar": "اليوم الوطني",
+          "en": "Saudi National Day",
+          "thumb": "https://i.ytimg.com/vi/vYEFjziSoy8/hqdefault.jpg"
+        }
+      ]
+    },
+    {
       "id": "ai-1",
       "cat": "ai",
       "type": "video",

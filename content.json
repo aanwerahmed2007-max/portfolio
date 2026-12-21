@@ -188,6 +188,32 @@
       ]
     },
     {
+      "id": "year-end",
+      "cat": "images",
+      "type": "image",
+      "img": "assets/uploads/campaigns/year-end-01.jpg",
+      "videoUrl": "",
+      "en": "Year-End Campaign",
+      "ar": "نهاية العام",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true,
+      "customImage": true,
+      "gallery": [
+        "assets/uploads/campaigns/year-end-02.jpg",
+        "assets/uploads/campaigns/year-end-03.jpg",
+        "assets/uploads/campaigns/year-end-04.jpg",
+        "assets/uploads/campaigns/year-end-05.jpg",
+        "assets/uploads/campaigns/year-end-06.jpg",
+        "assets/uploads/campaigns/year-end-07.jpg",
+        "assets/uploads/campaigns/year-end-08.jpg",
+        "assets/uploads/campaigns/year-end-09.jpg",
+        "assets/uploads/campaigns/year-end-10.jpg",
+        "assets/uploads/campaigns/year-end-11.jpg",
+        "assets/uploads/campaigns/year-end-12.jpg"
+      ]
+    },
+    {
       "id": "yt-dental-services",
       "cat": "ai",
       "type": "video",

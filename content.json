@@ -9,7 +9,7 @@
       "videoUrl": "",
       "en": "Pink October",
       "ar": "أكتوبر الوردي",
-      "featured": true,
+      "featured": false,
       "featuredOrder": 2,
       "visible": true,
       "customImage": true,
@@ -32,8 +32,8 @@
       "videoUrl": "",
       "en": "White Friday",
       "ar": "الجمعة البيضاء",
-      "featured": false,
-      "featuredOrder": 99,
+      "featured": true,
+      "featuredOrder": 100,
       "visible": true,
       "customImage": true,
       "gallery": [
@@ -77,7 +77,7 @@
       "videoUrl": "",
       "en": "National Day",
       "ar": "اليوم الوطني",
-      "featured": true,
+      "featured": false,
       "featuredOrder": 0,
       "visible": true,
       "customImage": true,
@@ -123,7 +123,7 @@
       "videoUrl": "",
       "en": "Ramadan & Eid",
       "ar": "رمضان والعيد",
-      "featured": true,
+      "featured": false,
       "featuredOrder": 1,
       "visible": true,
       "customImage": true,
@@ -195,8 +195,8 @@
       "videoUrl": "",
       "en": "Year-End Campaign",
       "ar": "نهاية العام",
-      "featured": false,
-      "featuredOrder": 99,
+      "featured": true,
+      "featuredOrder": 101,
       "visible": true,
       "customImage": true,
       "gallery": [
@@ -296,18 +296,6 @@
       ]
     },
     {
-      "id": "yt-dr-aaji",
-      "cat": "ai",
-      "type": "video",
-      "img": "https://i.ytimg.com/vi/zesW-OKqhGY/hqdefault.jpg",
-      "videoUrl": "https://youtube.com/shorts/zesW-OKqhGY",
-      "en": "Dr Aaji Character",
-      "ar": "شخصية دكتور عاجي",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
       "id": "yt-twenty-years",
       "cat": "ai",
       "type": "video",
@@ -385,15 +373,31 @@
       "ar": "اليوم الوطني بالذكاء الاصطناعي",
       "featured": false,
       "featuredOrder": 99,
-      "visible": true,
-      "videos": [
-        {
-          "url": "https://youtube.com/shorts/vYEFjziSoy8",
-          "ar": "اليوم الوطني",
-          "en": "Saudi National Day",
-          "thumb": "https://i.ytimg.com/vi/vYEFjziSoy8/hqdefault.jpg"
-        }
-      ]
+      "visible": true
+    },
+    {
+      "id": "ai-7",
+      "cat": "ai",
+      "type": "video",
+      "img": "assets/thumbs/ai-7.jpg",
+      "videoUrl": "https://drive.google.com/file/d/1cOEHJTSPyU64ivZmXt0Y2M697MttTZZq/view",
+      "en": "Abha Film",
+      "ar": "فيديو أبها",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true
+    },
+    {
+      "id": "yt-dr-aaji",
+      "cat": "ai",
+      "type": "video",
+      "img": "https://i.ytimg.com/vi/zesW-OKqhGY/hqdefault.jpg",
+      "videoUrl": "https://youtube.com/shorts/zesW-OKqhGY",
+      "en": "Dr Aaji Character",
+      "ar": "شخصية دكتور عاجي",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true
     },
     {
       "id": "ai-1",
@@ -408,13 +412,13 @@
       "visible": true
     },
     {
-      "id": "ai-2",
+      "id": "ai-4",
       "cat": "ai",
       "type": "video",
-      "img": "assets/thumbs/ai-2.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1-NkMfthplf1wqQrf6vHkcD1fh2DdmmPF/view",
-      "en": "Aaji Character — Arar",
-      "ar": "شخصية عاجي — عرعر",
+      "img": "assets/thumbs/ai-4.jpg",
+      "videoUrl": "https://drive.google.com/file/d/1MrZmqoMi2Qe1JbpzuVOwkBb3caiyi5qJ/view",
+      "en": "Heritage Scene",
+      "ar": "مشهد تراثي",
       "featured": false,
       "featuredOrder": 99,
       "visible": true
@@ -427,18 +431,6 @@
       "videoUrl": "https://drive.google.com/file/d/1km_KYO-KDYJjnux1FV1-iJluivOj-He1/view",
       "en": "Summer Offers",
       "ar": "عروض الصيف",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-4",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-4.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1MrZmqoMi2Qe1JbpzuVOwkBb3caiyi5qJ/view",
-      "en": "Heritage Scene",
-      "ar": "مشهد تراثي",
       "featured": false,
       "featuredOrder": 99,
       "visible": true
@@ -463,18 +455,6 @@
       "videoUrl": "https://drive.google.com/file/d/14fGaMFrzeesRfR4jAtN8pSEJiN6leayn/view",
       "en": "Orthodontics Film",
       "ar": "تقويم الأسنان",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "ai-7",
-      "cat": "ai",
-      "type": "video",
-      "img": "assets/thumbs/ai-7.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1cOEHJTSPyU64ivZmXt0Y2M697MttTZZq/view",
-      "en": "Abha Film",
-      "ar": "فيديو أبها",
       "featured": false,
       "featuredOrder": 99,
       "visible": true
@@ -516,18 +496,6 @@
       "visible": true
     },
     {
-      "id": "motion-3",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-3.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1_IQRM4XT6cVXCdpeyQDSGyKp-MkXLA9M/view",
-      "en": "Prosthetics — Arar",
-      "ar": "تركيبات — عرعر",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
       "id": "motion-4",
       "cat": "motion",
       "type": "video",
@@ -535,42 +503,6 @@
       "videoUrl": "https://drive.google.com/file/d/1QbOL_quOiqomDNafpIj8DPodu-mHevte/view",
       "en": "Eid & Mother's Day",
       "ar": "العيد ويوم الأم",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-5",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-5.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1pPpkIV1LlkBAwd5Fejy2fA9X7Kekhuds/view",
-      "en": "Clinic Services",
-      "ar": "خدمات العيادة",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-6",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-6.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1gAfYBXFqe3VYptDWpbmEHUh4Y95CkGLm/view",
-      "en": "Animated Identity",
-      "ar": "هوية متحركة",
-      "featured": false,
-      "featuredOrder": 99,
-      "visible": true
-    },
-    {
-      "id": "motion-7",
-      "cat": "motion",
-      "type": "video",
-      "img": "assets/thumbs/motion-7.jpg",
-      "videoUrl": "https://drive.google.com/file/d/1MGZ8Hnxxcdw6448HRo4JUgsi1vkYYLzA/view",
-      "en": "Smiles",
-      "ar": "ابتسامات",
       "featured": false,
       "featuredOrder": 99,
       "visible": true

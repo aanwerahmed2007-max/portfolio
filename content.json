@@ -260,6 +260,42 @@
           "ar": "العروض ما خلصت",
           "en": "Offers Still On",
           "thumb": "https://i.ytimg.com/vi/OqmgNv0oTk4/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/ewPtnQbRHnw",
+          "ar": "زراعة الأسنان بالذكاء الاصطناعي",
+          "en": "Dental Implants AI",
+          "thumb": "https://i.ytimg.com/vi/ewPtnQbRHnw/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/xG9cxDkYGw0",
+          "ar": "زراعة الأسنان — ابتسامة ثابتة",
+          "en": "Dental Implants – Steady Smile",
+          "thumb": "https://i.ytimg.com/vi/xG9cxDkYGw0/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/TY2K3CXXWeI",
+          "ar": "زراعة الأسنان — ثقة تدوم",
+          "en": "Dental Implants – Lasting Confidence",
+          "thumb": "https://i.ytimg.com/vi/TY2K3CXXWeI/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/kRsPJ9KGP4U",
+          "ar": "زراعة الأسنان — ابتسامتك من جديد",
+          "en": "Dental Implants – Your Smile Again",
+          "thumb": "https://i.ytimg.com/vi/kRsPJ9KGP4U/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/xZPe1nMgPGs",
+          "ar": "تقويم الأسنان بالذكاء الاصطناعي",
+          "en": "Orthodontics AI",
+          "thumb": "https://i.ytimg.com/vi/xZPe1nMgPGs/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/xLiqB3oGbKU",
+          "ar": "مسابقة أجمل ابتسامة",
+          "en": "Best Smile Contest",
+          "thumb": "https://i.ytimg.com/vi/xLiqB3oGbKU/hqdefault.jpg"
         }
       ]
     },
@@ -373,7 +409,39 @@
       "ar": "اليوم الوطني بالذكاء الاصطناعي",
       "featured": false,
       "featuredOrder": 99,
-      "visible": true
+      "visible": true,
+      "videos": [
+        {
+          "url": "https://youtube.com/shorts/vYEFjziSoy8",
+          "ar": "اليوم الوطني",
+          "en": "Saudi National Day",
+          "thumb": "https://i.ytimg.com/vi/vYEFjziSoy8/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/yQfzAgIcLdo",
+          "ar": "عزّنا بطبعنا",
+          "en": "Pride in Our Nature",
+          "thumb": "https://i.ytimg.com/vi/yQfzAgIcLdo/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/KidCMwVR-xI",
+          "ar": "بوابة تراثية",
+          "en": "Heritage Gate",
+          "thumb": "https://i.ytimg.com/vi/KidCMwVR-xI/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/QUUgeeuy_Xc",
+          "ar": "مجلس تراثي",
+          "en": "Heritage Majlis",
+          "thumb": "https://i.ytimg.com/vi/QUUgeeuy_Xc/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/ORRGWFiUyiw",
+          "ar": "حي تراثي",
+          "en": "Heritage District",
+          "thumb": "https://i.ytimg.com/vi/ORRGWFiUyiw/hqdefault.jpg"
+        }
+      ]
     },
     {
       "id": "ai-7",

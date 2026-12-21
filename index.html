@@ -217,6 +217,7 @@
   .rail{display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;padding:14px 4px 22px;margin:0 -4px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;overscroll-behavior-x:contain}
   .rail::-webkit-scrollbar{display:none}
   .rail.dragging{cursor:grabbing;scroll-snap-type:none}
+  .rail.wheeling{scroll-snap-type:none}
   .rail.dragging *{pointer-events:none}
   .card{flex:0 0 auto;width:clamp(250px,29vw,338px);scroll-snap-align:start;padding:0;text-align:start;background:var(--panel);border:1px solid var(--line);color:var(--ink);display:block;position:relative;overflow:hidden;transform:rotate(var(--r,0deg)) scale(var(--s,1));transition:transform .45s cubic-bezier(.2,.7,.2,1),border-color .3s ease}
   .card:nth-child(odd){--r:-1.1deg}.card:nth-child(even){--r:1.1deg}
@@ -1876,7 +1877,7 @@ function buildBanner(items){
   return wrap;
 }
 
-/* Instagram-style sideways rail: drag / swipe / arrows / progress / counter */
+/* Instagram-style sideways rail: wheel / drag / swipe / arrows / progress / counter */
 function buildRail(cat, items){
   var block = document.createElement("div");
   block.className = "rail-block";
@@ -1898,7 +1899,8 @@ function buildRail(cat, items){
       count = block.querySelector(".rail-count b"),
       prevBtn = block.querySelector(".rail-btn.prev"),
       nextBtn = block.querySelector(".rail-btn.next"),
-      POS = ["16% 50%", "38% 50%", "62% 50%", "84% 50%"];
+      POS = ["16% 50%", "38% 50%", "62% 50%", "84% 50%"],
+      wheelTarget = 0, wheelRaf = 0, wheeling = false;
 
   items.forEach(function(w, i){
     var card = document.createElement("button");
@@ -1953,10 +1955,17 @@ function buildRail(cat, items){
   function queuePaint(){
     if (!ticking){ ticking = true; requestAnimationFrame(paint); }
   }
-  rail.addEventListener("scroll", queuePaint, {passive: true});
+  rail.addEventListener("scroll", function(){
+    /* keep the wheel target in sync when arrows / drag / swipe / native
+       horizontal scrolling move the rail, so the next wheel notch
+       continues from here instead of jumping back */
+    if (!wheeling) wheelTarget = rail.scrollLeft;
+    queuePaint();
+  }, {passive: true});
   window.addEventListener("resize", queuePaint);
 
   function step(dir){
+    cancelWheel();
     var card = rail.querySelector(".card");
     var amt = card ? card.offsetWidth + 20 : 320;
     var rtl = document.documentElement.dir === "rtl";
@@ -1969,9 +1978,61 @@ function buildRail(cat, items){
     if (e.key === "ArrowLeft"){ e.preventDefault(); step(lang === "ar" ? 1 : -1); }
   });
 
+  /* Mouse wheel over the rail scrolls it sideways: vertical deltaY is
+     converted to horizontal movement (wheel down = forward through the
+     cards), eased toward an accumulated target so repeated notches glide
+     instead of jumping. RTL-aware: forward runs scrollLeft negative there,
+     same convention as step() and the drag handler. The wheel is only
+     captured while the rail can still move in that direction — at either
+     end the event is left alone so the page keeps scrolling (no trap).
+     A dominant deltaX (trackpad sideways swipe, shift+wheel) is left to
+     the browser's native horizontal scrolling. */
+  function cancelWheel(){
+    if (wheelRaf) cancelAnimationFrame(wheelRaf);
+    wheelRaf = 0; wheeling = false;
+    rail.classList.remove("wheeling");
+    wheelTarget = rail.scrollLeft;
+  }
+  function wheelTick(){
+    var diff = wheelTarget - rail.scrollLeft;
+    if (Math.abs(diff) < 0.6){
+      rail.scrollLeft = wheelTarget;
+      wheelRaf = 0; wheeling = false;
+      rail.classList.remove("wheeling");
+      return;
+    }
+    rail.scrollLeft += diff * 0.16;
+    wheelRaf = requestAnimationFrame(wheelTick);
+  }
+  rail.addEventListener("wheel", function(e){
+    if (e.ctrlKey || e.metaKey) return; /* pinch-zoom / browser shortcuts */
+    var unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? rail.clientWidth : 1;
+    var dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (Math.abs(dx) > Math.abs(dy)){
+      if (wheeling) cancelWheel();
+      return;
+    }
+    if (!dy) return;
+    var max = maxScroll();
+    if (!max) return;
+    var rtl = document.documentElement.dir === "rtl";
+    if (!wheeling) wheelTarget = rail.scrollLeft;
+    /* forward position 0..max, whichever sign scrollLeft uses */
+    var pos = rtl ? -wheelTarget : wheelTarget;
+    if ((dy > 0 && pos >= max - 1) || (dy < 0 && pos <= 1)) return;
+    e.preventDefault();
+    pos = Math.max(0, Math.min(max, pos + dy));
+    wheelTarget = rtl ? -pos : pos;
+    if (reducedMotion){ rail.scrollLeft = wheelTarget; return; }
+    wheeling = true;
+    rail.classList.add("wheeling"); /* snap off while gliding, back on settle */
+    if (!wheelRaf) wheelRaf = requestAnimationFrame(wheelTick);
+  }, {passive: false});
+
   /* drag-to-scroll (mouse); touch keeps native swipe + snap */
   var down = false, startX = 0, startScroll = 0, moved = 0;
   rail.addEventListener("pointerdown", function(e){
+    cancelWheel();
     if (e.pointerType !== "mouse") return;
     down = true; moved = 0; startX = e.clientX; startScroll = rail.scrollLeft;
   });

@@ -296,6 +296,24 @@
           "ar": "مسابقة أجمل ابتسامة",
           "en": "Best Smile Contest",
           "thumb": "https://i.ytimg.com/vi/xLiqB3oGbKU/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/VZteI6l9cCo",
+          "ar": "دكتورة إيمان الشريف",
+          "en": "Dr. Eman Alsharif",
+          "thumb": "https://i.ytimg.com/vi/VZteI6l9cCo/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/rTJaYKBC2jI",
+          "ar": "ابتسامة قريبة",
+          "en": "Close-up Smile",
+          "thumb": "https://i.ytimg.com/vi/rTJaYKBC2jI/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/yjfhnVh8hI4",
+          "ar": "عرض خدمات الأسنان",
+          "en": "Dental Services Offer",
+          "thumb": "https://i.ytimg.com/vi/yjfhnVh8hI4/hqdefault.jpg"
         }
       ]
     },
@@ -328,6 +346,12 @@
           "ar": "فرع حائل",
           "en": "Hail Branch",
           "thumb": "https://i.ytimg.com/vi/sogvyxjygCw/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/fvkfmTwOaws",
+          "ar": "فرع خميس مشيط",
+          "en": "Khamis Mushait Branch",
+          "thumb": "https://i.ytimg.com/vi/fvkfmTwOaws/hqdefault.jpg"
         }
       ]
     },
@@ -440,6 +464,56 @@
           "ar": "حي تراثي",
           "en": "Heritage District",
           "thumb": "https://i.ytimg.com/vi/ORRGWFiUyiw/hqdefault.jpg"
+        }
+      ]
+    },
+    {
+      "id": "yt-campaigns-offers",
+      "cat": "ai",
+      "type": "video",
+      "img": "https://i.ytimg.com/vi/tJ8zm8AY4Uk/hqdefault.jpg",
+      "videoUrl": "https://youtube.com/shorts/tJ8zm8AY4Uk",
+      "en": "Campaigns & Offers AI",
+      "ar": "حملات وعروض بالذكاء الاصطناعي",
+      "featured": false,
+      "featuredOrder": 99,
+      "visible": true,
+      "videos": [
+        {
+          "url": "https://youtube.com/shorts/tJ8zm8AY4Uk",
+          "ar": "عروض الجمعة البيضاء",
+          "en": "White Friday Offers",
+          "thumb": "https://i.ytimg.com/vi/tJ8zm8AY4Uk/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/4qEhZPo0cJE",
+          "ar": "الجمعة البيضاء 2",
+          "en": "White Friday 2",
+          "thumb": "https://i.ytimg.com/vi/4qEhZPo0cJE/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/wUMCNhseVUE",
+          "ar": "عروض الصيف",
+          "en": "Summer Offers",
+          "thumb": "https://i.ytimg.com/vi/wUMCNhseVUE/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/f4p4gCzfNaE",
+          "ar": "كأس العالم",
+          "en": "World Cup",
+          "thumb": "https://i.ytimg.com/vi/f4p4gCzfNaE/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/b7iuZkyGMlI",
+          "ar": "خليها مع عاجي",
+          "en": "Keep It With Aaji",
+          "thumb": "https://i.ytimg.com/vi/b7iuZkyGMlI/hqdefault.jpg"
+        },
+        {
+          "url": "https://youtube.com/shorts/8bA7d_j_J4k",
+          "ar": "شخصية كرتونية",
+          "en": "Cartoon Character",
+          "thumb": "https://i.ytimg.com/vi/8bA7d_j_J4k/hqdefault.jpg"
         }
       ]
     },

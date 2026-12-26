@@ -744,6 +744,35 @@
       "featured": false,
       "featuredOrder": 99,
       "visible": true
+    },
+    {
+      "id": "new-year",
+      "cat": "images",
+      "type": "image",
+      "img": "assets/uploads/campaigns/new-year-01.jpg",
+      "videoUrl": "",
+      "en": "New Year Campaign",
+      "ar": "بداية العام الجديد",
+      "featured": true,
+      "featuredOrder": 102,
+      "visible": true,
+      "customImage": true,
+      "gallery": [
+        "assets/uploads/campaigns/new-year-02.jpg",
+        "assets/uploads/campaigns/new-year-03.jpg",
+        "assets/uploads/campaigns/new-year-04.jpg",
+        "assets/uploads/campaigns/new-year-05.jpg",
+        "assets/uploads/campaigns/new-year-06.jpg",
+        "assets/uploads/campaigns/new-year-07.jpg",
+        "assets/uploads/campaigns/new-year-08.jpg",
+        "assets/uploads/campaigns/new-year-09.jpg",
+        "assets/uploads/campaigns/new-year-10.jpg",
+        "assets/uploads/campaigns/new-year-11.jpg",
+        "assets/uploads/campaigns/new-year-12.jpg",
+        "assets/uploads/campaigns/new-year-13.jpg",
+        "assets/uploads/campaigns/new-year-14.jpg",
+        "assets/uploads/campaigns/new-year-15.jpg"
+      ]
     }
   ],
   "texts": {

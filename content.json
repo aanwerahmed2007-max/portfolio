@@ -1046,14 +1046,14 @@
     "pdf": "https://drive.google.com/file/d/1C5wXbTn6R5-BGS-D0Apb1MtzUtNwjKZg/view"
   },
   "theme": {
-    "bg": "#2a1116",
-    "surface": "#3a1820",
-    "surface2": "#4a212b",
-    "accent": "#d9b36a",
-    "accent2": "#f2dcab",
-    "text": "#f8f0e8",
-    "muted": "#cdb4b0",
-    "border": "#f8f0e8"
+    "bg": "#262626",
+    "surface": "#303030",
+    "surface2": "#3a3a3a",
+    "accent": "#c9a45c",
+    "accent2": "#ecd28f",
+    "text": "#f6f3ec",
+    "muted": "#bcb6aa",
+    "border": "#f4f1ea"
   },
   "adminAuth": {
     "user": "anwer",

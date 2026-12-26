@@ -832,7 +832,7 @@
       "play": "Play ",
       "view": "View ",
       "servH": "What I <span class=\"acc\">Do</span>",
-      "servSub": "One creative partner for the whole campaign — identity, content, motion and AI production under one roof.",
+      "servSub": "One creative partner for the whole campaign — identity, content, motion and AI production, plus websites and software systems built with AI tools, under one roof.",
       "services": [
         [
           "Brand Identity",
@@ -857,6 +857,10 @@
         [
           "Print & Exhibitions",
           "Catalogs, brochures and commercial print, plus large-format visuals for exhibitions and events."
+        ],
+        [
+          "AI-Powered Web & Software Development",
+          "I design and build complete websites and software systems with AI-assisted development — from concept, system structure and interface design to launch, with practical solutions that streamline operations and serve the customer."
         ]
       ],
       "toolAdobe": "Adobe Creative Suite <i>— design &amp; motion</i>",
@@ -977,7 +981,7 @@
       "play": "شغّل ",
       "view": "شوف ",
       "servH": "إيــه اللي <span class=\"acc\">بَعْمَــله</span>",
-      "servSub": "شريك إبداعي واحد للحملة كلها — هوية ومحتوى وموشن وإنتاج بالذكاء الاصطناعي تحت سقف واحد.",
+      "servSub": "شريك إبداعي واحد للحملة كلها — هوية ومحتوى وموشن وإنتاج بالذكاء الاصطناعي، ومواقع وأنظمة برمجية تُبنى بأدوات الذكاء الاصطناعي، تحت سقف واحد.",
       "services": [
         [
           "هويّــة بصريّــة",
@@ -1002,6 +1006,10 @@
         [
           "مطبوعــات ومعــارض",
           "كتالوجات وبروشورات ومطبوعات تجارية، بالإضافة لتصاميم كبيرة الحجم للمعارض والفعاليات."
+        ],
+        [
+          "تطويــر مواقــع وأنظمــة بالذكاء الاصطناعي",
+          "أصمّم وأطوّر مواقع ويب وأنظمة برمجية متكاملة بمساعدة أدوات الذكاء الاصطناعي — من الفكرة وبنية النظام وواجهة الاستخدام إلى الإطلاق، بحلول عملية تسهّل إدارة العمل وتخدم العميل."
         ]
       ],
       "toolAdobe": "أدوات Adobe <i>— تصميم وموشن</i>",
